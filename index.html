@@ -76,14 +76,65 @@
 
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 overflow-x-hidden selection:bg-red-500 selection:text-white">
 
-  <!-- ================= 최상단 고정 헤더 (간결화 & 초록색 실시간 배지) ================= -->
+  <!-- ================= 링크 접속 시 첫 화면 (로고 & 가입번호 1190) ================= -->
+  <div id="firstLandingScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between items-center p-6 text-center overflow-y-auto">
+    <div class="w-full pt-6 flex justify-end">
+      <button onclick="App.closeFirstScreen()" class="text-slate-400 hover:text-white text-xs px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 transition">
+        둘러보기 <i class="fa-solid fa-arrow-right ml-1"></i>
+      </button>
+    </div>
+
+    <!-- 중앙 로고 및 대 명칭 -->
+    <div class="my-auto max-w-xs w-full flex flex-col items-center">
+      <div class="w-28 h-28 rounded-3xl bg-slate-900 border-2 border-red-600/70 shadow-2xl shadow-red-950/60 flex items-center justify-center p-3 mb-5 animate-pulse-fast">
+        <img src="./logo.png" alt="대 마크" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/785/785116.png';">
+      </div>
+
+      <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-red-950 border border-red-800 text-red-400 text-xs font-bold mb-2">
+        <i class="fa-solid fa-shield-halved text-[11px]"></i>
+        <span>서귀포소방서 의용소방대</span>
+      </div>
+
+      <h1 class="text-2xl font-black text-white tracking-tight mb-1">
+        서귀포 남성직할대
+      </h1>
+      <p class="text-xs text-slate-400 mb-6">
+        현장 긴급출동 소집 및 대원 통합관리시스템
+      </p>
+
+      <!-- 가입번호 1190 강조 카드 -->
+      <div class="w-full bg-gradient-to-br from-slate-900 to-navy-900 border-2 border-amber-500/60 rounded-2xl p-4 shadow-xl mb-6">
+        <div class="text-xs font-bold text-slate-300 mb-1 flex items-center justify-center">
+          <i class="fa-solid fa-key text-amber-400 mr-1.5"></i>대원 가입번호
+        </div>
+        <div class="text-4xl font-black text-amber-400 tracking-widest my-1">
+          1190
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">
+          처음 접속 시 위 4자리 번호를 입력하세요
+        </div>
+      </div>
+
+      <!-- 대원 인증 시작 버튼 -->
+      <button onclick="Auth.startFromLanding()" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:bg-red-700 text-white font-black text-sm shadow-xl shadow-red-900/50 flex items-center justify-center space-x-2 transition active:scale-95">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>대원 인증 및 시작하기</span>
+      </button>
+    </div>
+
+    <!-- 하단 카피라이트 -->
+    <div class="w-full pb-2 text-[11px] text-slate-500">
+      제주특별자치도 서귀포 남성직할대 의용소방대
+    </div>
+  </div>
+
+  <!-- ================= 최상단 고정 헤더 ================= -->
   <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-3.5 py-3 flex items-center justify-between shadow-lg">
     <div class="flex items-center space-x-2.5 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
         <img src="./logo.png" alt="대 마크" class="w-full h-full object-contain p-0.5" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/785/785116.png';">
       </div>
       
-      <!-- 제목 간소화 및 초록색 실시간 배지 인라인 배치 -->
       <div class="flex items-center space-x-2 min-w-0">
         <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">
           서귀포 남성직할대
@@ -95,8 +146,13 @@
       </div>
     </div>
 
-    <!-- 우측 대원 프로필 & 관리자 모드 버튼 -->
+    <!-- 우측 초대 링크 / 대원 프로필 / 관리자 모드 버튼 -->
     <div class="flex items-center space-x-1.5 shrink-0">
+      <button onclick="App.openFirstScreen(true)" title="대원 초대 링크 및 가입안내" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold text-xs flex items-center space-x-1 shadow transition">
+        <i class="fa-solid fa-share-nodes"></i>
+        <span>초대</span>
+      </button>
+
       <div id="userProfileBadge" class="hidden items-center bg-slate-800 border border-slate-700 rounded-full pl-2.5 pr-1 py-1 text-xs">
         <span id="headerUserName" class="font-bold text-amber-400 mr-1.5 truncate max-w-[80px]">대원</span>
         <button onclick="Auth.logout()" title="로그아웃" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
@@ -178,7 +234,6 @@
 
     <!-- 1. [상황실] 탭 콘텐츠 -->
     <section id="tab-situation" class="space-y-4">
-      <!-- 관리자 전용 긴급출동 발령 콘솔 -->
       <div id="adminEmergencyIssuer" class="hidden bg-slate-900 border border-red-900/60 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
           <div class="flex items-center space-x-2 text-red-500">
@@ -238,7 +293,6 @@
           <span id="emgStatusTimestamp" class="text-[11px] text-emerald-400 font-bold">실시간 동기화중</span>
         </div>
 
-        <!-- 4개 범주 현황 요약 카드 -->
         <div class="grid grid-cols-4 gap-2 mb-4 text-center">
           <div class="bg-slate-950 border border-emerald-900/60 rounded-xl p-2">
             <div class="text-[11px] font-bold text-emerald-400">현장도착</div>
@@ -258,7 +312,6 @@
           </div>
         </div>
 
-        <!-- 상태별 대원 명단 목록 -->
         <div id="tacticalRosterContainer" class="space-y-3 text-xs">
           <!-- JS 렌더링 영역 -->
         </div>
@@ -301,28 +354,33 @@
       </div>
     </section>
 
-    <!-- 3. [회비 및 결산] 탭 콘텐츠 -->
+    <!-- 3. [회비 및 결산] 탭 콘텐츠 (수식 연동 정밀 보완) -->
     <section id="tab-dues" class="hidden space-y-4">
       <div class="bg-gradient-to-br from-slate-900 to-navy-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold text-slate-400">의용소방대 총 잔액</span>
-          <button onclick="Dues.exportToExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold flex items-center space-x-1 shadow transition">
-            <i class="fa-solid fa-file-excel"></i>
-            <span>엑셀 다운로드 (CSV)</span>
-          </button>
+          <div class="flex items-center space-x-1.5">
+            <button id="btnSetBaseBalance" onclick="Admin.setBaseBalance()" class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 text-[11px] font-bold transition">
+              기본금 설정
+            </button>
+            <button onclick="Dues.exportToExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold flex items-center space-x-1 shadow transition">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>엑셀 다운로드</span>
+            </button>
+          </div>
         </div>
         <div class="flex items-baseline space-x-1">
-          <span class="text-2xl font-black text-amber-400" id="totalDuesBalance">₩ 3,450,000</span>
+          <span class="text-2xl font-black text-amber-400" id="totalDuesBalance">₩ 0</span>
           <span class="text-xs text-slate-400 font-semibold">원</span>
         </div>
         <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs">
           <div>
-            <span class="text-slate-400">이번 달 납부율:</span>
-            <span id="monthlyPaidRate" class="font-bold text-emerald-400 ml-1">85% (17/20명)</span>
+            <span class="text-slate-400">당월 입금액:</span>
+            <span id="monthlyDepositAmount" class="font-bold text-emerald-400 ml-1">₩ 0</span>
           </div>
           <div class="text-right">
-            <span class="text-slate-400">월 회비:</span>
-            <span class="font-bold text-white ml-1">20,000원</span>
+            <span class="text-slate-400">납부율:</span>
+            <span id="monthlyPaidRate" class="font-bold text-slate-200 ml-1">0% (0/0명)</span>
           </div>
         </div>
       </div>
@@ -366,11 +424,11 @@
           <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>데이터 관리 및 초기화 (마스터)
         </h4>
         <p class="text-slate-400 text-[11px] mb-3">
-          출동 상황과 테스트 일정을 비우고 모든 대원의 화면을 깨끗한 대기 상태로 리셋합니다. (실제 등록된 대원 명부는 안전하게 유지됩니다)
+          출동 상황, 일정 및 회비 납부 기록(0원)을 깨끗하게 초기화합니다. (등록된 대원 명부는 안전하게 유지됩니다)
         </p>
         <button onclick="Admin.resetAllData()" class="w-full py-2.5 rounded-xl bg-red-950 hover:bg-red-900 border border-red-700 text-red-200 font-extrabold flex items-center justify-center space-x-1.5 transition">
           <i class="fa-solid fa-rotate-left"></i>
-          <span>모든 출동·일정 데이터 초기화 (클린 상태 전파)</span>
+          <span>출동·일정·회비 납부 데이터 초기화 (0원 리셋)</span>
         </button>
       </div>
     </section>
@@ -420,7 +478,7 @@
         </div>
         <div>
           <label class="block text-slate-300 font-bold mb-1">의소대 가입코드 (기본: 1190)</label>
-          <input type="password" id="authInputCode" placeholder="가입코드 4자리 입력" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
+          <input type="password" id="authInputCode" placeholder="1190" value="1190" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
         </div>
       </div>
 
@@ -505,7 +563,7 @@
   <!-- ================= JAVASCRIPT & FIREBASE CONFIG MODULE ================= -->
   <script type="module">
     // =========================================================================
-    // 🔥 FIREBASE 설정 (여기에 본인의 Firebase 프로젝트 키를 입력하세요)
+    // 🔥 FIREBASE 설정 (본인의 Firebase 프로젝트 키를 입력하면 전 대원 실시간 동기화)
     // =========================================================================
    const firebaseConfig = {
   apiKey: "AIzaSyCue7ypW3ATVqjA-ZhxHz1l_6KrHmQi6V4",
@@ -533,7 +591,7 @@
     const LOCAL_USER_KEY = "sgp_fire_user";
     const FIRESTORE_DOC_PATH = "sgp_fire_brigade/main_state";
 
-    // 계급 정렬 가중치 (대장 > 부대장 > 부장 > 반장 > 대원)
+    // 계급 정렬 순서
     const RANK_WEIGHT = {
       "대장": 1,
       "부대장": 2,
@@ -554,14 +612,14 @@
         responses: {}
       },
       members: [
-        { id: "m01", name: "강대장", rank: "대장", phone: "010-1234-5678", paid: true, paidDate: "2025-02-01" },
-        { id: "m02", name: "김부대", rank: "부대장", phone: "010-2345-6789", paid: true, paidDate: "2025-02-02" },
-        { id: "m03", name: "이부장", rank: "부장", phone: "010-3456-7890", paid: true, paidDate: "2025-02-03" },
+        { id: "m01", name: "강대장", rank: "대장", phone: "010-1234-5678", paid: false, paidDate: null },
+        { id: "m02", name: "김부대", rank: "부대장", phone: "010-2345-6789", paid: false, paidDate: null },
+        { id: "m03", name: "이부장", rank: "부장", phone: "010-3456-7890", paid: false, paidDate: null },
         { id: "m04", name: "박반장", rank: "반장", phone: "010-4567-8901", paid: false, paidDate: null },
-        { id: "m05", name: "최대원", rank: "대원", phone: "010-5678-9012", paid: true, paidDate: "2025-02-05" },
-        { id: "m06", name: "정대원", rank: "대원", phone: "010-6789-0123", paid: true, paidDate: "2025-02-05" },
+        { id: "m05", name: "최대원", rank: "대원", phone: "010-5678-9012", paid: false, paidDate: null },
+        { id: "m06", name: "정대원", rank: "대원", phone: "010-6789-0123", paid: false, paidDate: null },
         { id: "m07", name: "한대원", rank: "대원", phone: "010-7890-1234", paid: false, paidDate: null },
-        { id: "m08", name: "조대원", rank: "대원", phone: "010-8901-2345", paid: true, paidDate: "2025-02-06" }
+        { id: "m08", name: "조대원", rank: "대원", phone: "010-8901-2345", paid: false, paidDate: null }
       ],
       schedules: [
         {
@@ -583,14 +641,13 @@
         }
       ],
       duesSummary: {
-        totalBalance: 3450000,
-        monthlyDues: 20000
+        baseBalance: 0,
+        monthlyDues: 20000,
+        totalBalance: 0
       }
     };
 
-    // =========================================================================
-    // 애플리케이션 상태 (State) 관리
-    // =========================================================================
+    // 상태 관리
     let appState = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || initialSampleState;
     let currentUser = JSON.parse(localStorage.getItem(LOCAL_USER_KEY)) || null;
     let isAdminMode = sessionStorage.getItem("sgp_admin_mode") === "true";
@@ -598,7 +655,7 @@
     let db = null;
     let isFirebaseActive = false;
 
-    // Web Audio 사운드 엔진
+    // Web Audio 알람
     const SoundEngine = {
       ctx: null,
       init() {
@@ -630,7 +687,7 @@
       }
     };
 
-    // Firebase 연동 초기화
+    // Firebase 연동
     function initFirebase() {
       if (firebaseConfig.apiKey && firebaseConfig.projectId) {
         try {
@@ -639,7 +696,6 @@
           isFirebaseActive = true;
           document.getElementById('syncStatusText').textContent = "실시간";
 
-          // Firestore 실시간 리스너
           const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
           onSnapshot(stateDocRef, (snap) => {
             if (snap.exists()) {
@@ -650,7 +706,7 @@
               setDoc(stateDocRef, appState);
             }
           }, (err) => {
-            console.warn("Firestore 구독 실패, 로컬 모드로 전환:", err);
+            console.warn("Firestore 구독 실패, 로컬 사용:", err);
             isFirebaseActive = false;
             document.getElementById('syncStatusText').textContent = "오프라인";
           });
@@ -664,7 +720,6 @@
       }
     }
 
-    // 상태 저장 및 전파 (Firebase or Local)
     async function syncState() {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       if (isFirebaseActive && db) {
@@ -672,14 +727,14 @@
           const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
           await setDoc(stateDocRef, appState);
         } catch(e) {
-          console.error("Firestore 저장 실패:", e);
+          console.error("Firestore 동기화 실패:", e);
         }
       }
       App.renderAll();
     }
 
     // =========================================================================
-    // 메인 UI 컨트롤러 (App)
+    // 메인 UI 컨트롤러
     // =========================================================================
     window.App = {
       currentTab: 'situation',
@@ -687,7 +742,33 @@
       init() {
         initFirebase();
         this.updateUserUI();
+        this.checkInitialLanding();
         this.renderAll();
+      },
+
+      checkInitialLanding() {
+        const landing = document.getElementById('firstLandingScreen');
+        if (currentUser) {
+          landing.classList.add('hidden');
+        } else {
+          landing.classList.remove('hidden');
+        }
+      },
+
+      openFirstScreen(showCopyPrompt = false) {
+        const landing = document.getElementById('firstLandingScreen');
+        landing.classList.remove('hidden');
+
+        if (showCopyPrompt) {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(window.location.href);
+            alert("📋 대원 접속 링크가 클립보드에 복사되었습니다!\n(가입번호: 1190)");
+          }
+        }
+      },
+
+      closeFirstScreen() {
+        document.getElementById('firstLandingScreen').classList.add('hidden');
       },
 
       switchTab(tabId) {
@@ -734,6 +815,7 @@
         const btnSchedule = document.getElementById('btnAdminAddSchedule');
         const btnMember = document.getElementById('btnAdminAddMember');
         const resetSection = document.getElementById('adminDataResetSection');
+        const btnBaseBalance = document.getElementById('btnSetBaseBalance');
 
         if (isAdminMode) {
           toggleBtn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-400');
@@ -743,6 +825,7 @@
           if (btnSchedule) btnSchedule.classList.remove('hidden');
           if (btnMember) btnMember.classList.remove('hidden');
           if (resetSection) resetSection.classList.remove('hidden');
+          if (btnBaseBalance) btnBaseBalance.classList.remove('hidden');
         } else {
           toggleBtn.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-400');
           toggleBtn.classList.add('bg-slate-800', 'text-slate-300');
@@ -751,6 +834,7 @@
           if (btnSchedule) btnSchedule.classList.add('hidden');
           if (btnMember) btnMember.classList.add('hidden');
           if (resetSection) resetSection.classList.add('hidden');
+          if (btnBaseBalance) btnBaseBalance.classList.add('hidden');
         }
       },
 
@@ -1030,21 +1114,40 @@
     };
 
     // =========================================================================
-    // 3. 회비 및 결산 모듈
+    // 3. 회비 및 결산 모듈 (입금 & 잔액 정밀 수식 연동 완벽 적용)
     // =========================================================================
     window.Dues = {
       render() {
-        const totalBal = document.getElementById('totalDuesBalance');
-        const paidRate = document.getElementById('monthlyPaidRate');
-
-        const total = appState.duesSummary.totalBalance || 0;
-        totalBal.textContent = `₩ ${total.toLocaleString()}`;
+        const totalBalEl = document.getElementById('totalDuesBalance');
+        const depositEl = document.getElementById('monthlyDepositAmount');
+        const paidRateEl = document.getElementById('monthlyPaidRate');
 
         const members = appState.members || [];
-        const paidCount = members.filter(m => m.paid).length;
-        const rate = members.length > 0 ? Math.round((paidCount / members.length) * 100) : 0;
-        paidRate.textContent = `${rate}% (${paidCount}/${members.length}명)`;
+        const monthlyDues = Number(appState.duesSummary?.monthlyDues) || 20000;
+        const baseBalance = Number(appState.duesSummary?.baseBalance) || 0;
 
+        // 납부 완료 대원 수 정밀 집계
+        const paidMembers = members.filter(m => Boolean(m.paid));
+        const paidCount = paidMembers.length;
+        const totalCount = members.length;
+
+        // 핵심 수식: 당월 입금액 = 납부대원수 × 월회비
+        const monthlyDeposit = paidCount * monthlyDues;
+        // 핵심 수식: 총 잔액 = 이월/기본잔액 + 당월 입금액
+        const calculatedTotalBalance = baseBalance + monthlyDeposit;
+
+        // 상태 데이터 보정 동기화
+        if (!appState.duesSummary) appState.duesSummary = {};
+        appState.duesSummary.totalBalance = calculatedTotalBalance;
+
+        // 화면 렌더링
+        totalBalEl.textContent = `₩ ${calculatedTotalBalance.toLocaleString()}`;
+        depositEl.textContent = `₩ ${monthlyDeposit.toLocaleString()}`;
+        
+        const rate = totalCount > 0 ? Math.round((paidCount / totalCount) * 100) : 0;
+        paidRateEl.textContent = `${rate}% (${paidCount}/${totalCount}명)`;
+
+        // 대원 명부 렌더링
         const container = document.getElementById('duesRosterContainer');
         container.innerHTML = members.map(m => `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
@@ -1068,19 +1171,21 @@
         `).join('');
       },
 
+      // 대원 납부 상태 토글 (수식 즉시 자동 동기화)
       togglePaid(memberId) {
         if (!isAdminMode) return;
         const m = appState.members.find(x => x.id === memberId);
         if (!m) return;
 
         m.paid = !m.paid;
-        m.paidDate = m.paid ? new Date().toISOString().slice(0,10) : null;
+        m.paidDate = m.paid ? new Date().toISOString().slice(0, 10) : null;
 
-        if (m.paid) {
-          appState.duesSummary.totalBalance += (appState.duesSummary.monthlyDues || 20000);
-        } else {
-          appState.duesSummary.totalBalance -= (appState.duesSummary.monthlyDues || 20000);
-        }
+        // 정밀 수식 재계산
+        const monthlyDues = Number(appState.duesSummary?.monthlyDues) || 20000;
+        const baseBalance = Number(appState.duesSummary?.baseBalance) || 0;
+        const paidCount = appState.members.filter(x => Boolean(x.paid)).length;
+        
+        appState.duesSummary.totalBalance = baseBalance + (paidCount * monthlyDues);
 
         syncState();
       },
@@ -1089,12 +1194,20 @@
         const now = new Date();
         const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
         
+        const monthlyDues = Number(appState.duesSummary?.monthlyDues) || 20000;
+        const baseBalance = Number(appState.duesSummary?.baseBalance) || 0;
+        const paidCount = (appState.members || []).filter(m => Boolean(m.paid)).length;
+        const monthlyDeposit = paidCount * monthlyDues;
+        const totalBal = baseBalance + monthlyDeposit;
+
         let csvContent = "\uFEFF";
         csvContent += `서귀포 남성직할대 의용소방대 회비 현황 (${ymd})\n`;
-        csvContent += `총 잔액,${appState.duesSummary.totalBalance}원\n\n`;
+        csvContent += `이월 기본잔액,${baseBalance}원\n`;
+        csvContent += `당월 총 입금액,${monthlyDeposit}원 (${paidCount}명 납부)\n`;
+        csvContent += `총 잔액,${totalBal}원\n\n`;
         csvContent += `계급,성명,연락처,납부여부,납부일자\n`;
 
-        appState.members.forEach(m => {
+        (appState.members || []).forEach(m => {
           csvContent += `"${m.rank}","${m.name}","${m.phone}","${m.paid ? '납부완료' : '미납'}","${m.paidDate || '-'}"\n`;
         });
 
@@ -1145,7 +1258,7 @@
     };
 
     // =========================================================================
-    // 5. 인증 (대원 & 관리자) 및 관리자 액션 모듈
+    // 5. 인증 (대원 & 관리자)
     // =========================================================================
     window.Auth = {
       openAuthModal() {
@@ -1155,6 +1268,11 @@
       closeAuthModal() {
         document.getElementById('modalAuth').classList.add('hidden');
         document.getElementById('modalAuth').classList.remove('flex');
+      },
+      startFromLanding() {
+        App.closeFirstScreen();
+        document.getElementById('authInputCode').value = "1190";
+        this.openAuthModal();
       },
       submitAuth() {
         const name = document.getElementById('authInputName').value.trim();
@@ -1196,10 +1314,14 @@
           currentUser = null;
           localStorage.removeItem(LOCAL_USER_KEY);
           App.updateUserUI();
+          App.openFirstScreen();
         }
       }
     };
 
+    // =========================================================================
+    // 6. 관리자 모듈
+    // =========================================================================
     window.Admin = {
       toggleMode() {
         if (isAdminMode) {
@@ -1298,10 +1420,37 @@
         }
       },
 
-      // 완전 클린 대기 상태로 초기화 (가짜 출동 즉시 제거)
+      // 기본 이월잔액 설정 (관리자 기능)
+      setBaseBalance() {
+        if (!isAdminMode) return;
+        const currentBase = Number(appState.duesSummary?.baseBalance) || 0;
+        const val = prompt("이월/기본 잔액을 입력하세요 (숫자만 입력):", currentBase);
+        if (val !== null) {
+          const num = parseInt(val.replace(/[^0-9]/g, ''), 10) || 0;
+          if (!appState.duesSummary) appState.duesSummary = {};
+          appState.duesSummary.baseBalance = num;
+          
+          // 총 잔액 즉시 동기화
+          const monthlyDues = Number(appState.duesSummary?.monthlyDues) || 20000;
+          const paidCount = (appState.members || []).filter(m => Boolean(m.paid)).length;
+          appState.duesSummary.totalBalance = num + (paidCount * monthlyDues);
+
+          syncState();
+          alert(`기본 이월잔액이 ₩ ${num.toLocaleString()}원으로 설정되었습니다.`);
+        }
+      },
+
+      // 모든 테스트 데이터 클린 리셋
       resetAllData() {
         if (!isAdminMode) return;
-        if (confirm("⚠️ 모든 출동 및 테스트 기록을 초기화하시겠습니까?\n(모든 대원의 화면에서도 출동 상황이 즉시 종료되고 깨끗하게 비워집니다)")) {
+        if (confirm("⚠️ 모든 출동·일정 및 회비 납부 기록을 초기화하시겠습니까?\n(회비 입금액 및 총 잔액이 0원으로 리셋되며, 모든 대원이 미납 상태로 변경됩니다)")) {
+          
+          const cleanedMembers = (appState.members || []).map(m => ({
+            ...m,
+            paid: false,
+            paidDate: null
+          }));
+
           appState = {
             activeEmergency: {
               active: false,
@@ -1312,7 +1461,7 @@
               timestamp: "",
               responses: {}
             },
-            members: appState.members || [],
+            members: cleanedMembers,
             schedules: [],
             notices: [
               {
@@ -1324,13 +1473,14 @@
               }
             ],
             duesSummary: {
-              totalBalance: appState.duesSummary?.totalBalance || 0,
-              monthlyDues: 20000
+              baseBalance: 0,
+              monthlyDues: 20000,
+              totalBalance: 0
             }
           };
 
           syncState();
-          alert("✅ 모든 대원의 화면이 깨끗한 대기 상태로 초기화되었습니다.");
+          alert("✅ 출동 상황 및 회비(입금액 0원, 총 잔액 0원)가 깨끗하게 초기화되었습니다.");
         }
       },
 
