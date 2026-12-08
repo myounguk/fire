@@ -1114,7 +1114,9 @@
       }
     };
 
-    // 2. 일정 및 출결 모듈
+        // =========================================================================
+    // 2. 일정 및 출결 모듈 (관리자 일정 삭제 기능 추가 완료)
+    // =========================================================================
     window.ScheduleApp = {
       render() {
         const container = document.getElementById('scheduleListContainer');
@@ -1140,13 +1142,18 @@
                   <span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800 text-[10px] font-bold">훈련/활동</span>
                   <h4 class="text-sm font-extrabold text-white mt-1">${sch.title}</h4>
                 </div>
-                <div class="text-right">
+                <div class="text-right flex items-center space-x-2">
                   <span class="text-[11px] font-bold text-amber-400">${sch.date}</span>
+                  ${isAdminMode ? `
+                    <button onclick="ScheduleApp.deleteSchedule('${sch.id}')" title="일정 삭제" class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95 shadow">
+                      <i class="fa-solid fa-trash-can text-[10px]"></i>
+                    </button>
+                  ` : ''}
                 </div>
               </div>
               <div class="text-slate-400 text-[11px] space-y-0.5 bg-slate-900/60 p-2 rounded-lg">
                 <div><i class="fa-solid fa-location-dot w-4 text-slate-500"></i>장소: ${sch.location}</div>
-                <div><i class="fa-solid fa-circle-info w-4 text-slate-500"></i>내용: ${sch.desc}</div>
+                <div><i class="fa-solid fa-circle-info w-4 text-slate-500"></i>내용: ${sch.desc || '세부 내용 없음'}</div>
               </div>
               <div class="flex items-center space-x-3 text-[11px] font-bold text-slate-300">
                 <span class="text-emerald-400">참석 ${joinCount}명</span>
@@ -1167,6 +1174,31 @@
             </div>
           `;
         }).join('');
+      },
+      submitAttendance(scheduleId, type) {
+        if (!currentUser) {
+          alert("출결 등록은 '대원인증(로그인)' 후 가능합니다.");
+          Auth.openAuthModal();
+          return;
+        }
+        const sch = appState.schedules.find(s => s.id === scheduleId);
+        if (!sch) return;
+        if (!sch.attendees) sch.attendees = {};
+        sch.attendees[currentUser.id] = { type };
+        syncState();
+      },
+      // 관리자 전용: 일정 삭제 함수
+      deleteSchedule(scheduleId) {
+        if (!isAdminMode) return;
+        const sch = appState.schedules.find(s => s.id === scheduleId);
+        const title = sch ? `[${sch.title}]` : "해당";
+        if (confirm(`${title} 일정을 정말 삭제하시겠습니까?`)) {
+          appState.schedules = appState.schedules.filter(s => s.id !== scheduleId);
+          syncState();
+          alert("일정이 삭제되었습니다.");
+        }
+      }
+    };
       },
       submitAttendance(scheduleId, type) {
         if (!currentUser) {
