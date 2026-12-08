@@ -74,6 +74,49 @@
       cursor: pointer;
     }
   </style>
+  <!-- ================= 최상단 완벽 고정 헤더 (아이폰 노치/다이내믹 아일랜드 Safe Area 완벽 대응) ================= -->
+<header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 pb-2.5 flex items-center justify-between shadow-lg"
+        style="padding-top: max(env(safe-area-inset-top), 12px);">
+  
+  <!-- 좌측 로고 및 대 명칭 -->
+  <div class="flex items-center space-x-2 min-w-0 shrink">
+    <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+      <img src="./logo.png" alt="대 마크" class="w-full h-full object-contain p-0.5" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/785/785116.png';">
+    </div>
+    
+    <div class="flex items-center space-x-1.5 min-w-0">
+      <h1 class="text-sm font-extrabold text-white tracking-tight truncate whitespace-nowrap">
+        서귀포 남성직할대
+      </h1>
+      <span id="syncIndicator" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-950/90 text-emerald-400 border border-emerald-500/60 shadow-sm shrink-0">
+        <span class="w-1.5 h-1.5 mr-1 bg-emerald-400 rounded-full animate-ping"></span>
+        <span id="syncStatusText">실시간</span>
+      </span>
+    </div>
+  </div>
+  
+  <!-- 우측 대원 프로필 / 로그인 / 관리자 모드 버튼 (줄바꿈 방지 shrink-0 nowrap) -->
+  <div class="flex items-center space-x-1.5 shrink-0 whitespace-nowrap pl-1">
+    <div id="userProfileBadge" class="hidden items-center bg-slate-800 border border-slate-700 rounded-full pl-2 pr-1 py-0.5 text-xs">
+      <span id="headerUserName" class="font-bold text-amber-400 mr-1 text-[11px] truncate max-w-[85px]">대원</span>
+      <button onclick="Auth.logout()" title="로그아웃" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
+        <i class="fa-solid fa-right-from-bracket text-[8px]"></i>
+      </button>
+    </div>
+    
+    <button id="btnLoginModal" onclick="Auth.openAuthModal()" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md transition flex items-center space-x-1">
+      <i class="fa-solid fa-user-shield text-[11px]"></i>
+      <span>대원인증</span>
+    </button>
+    
+    <button onclick="Admin.toggleMode()" id="adminToggleBtn" title="관리자 모드" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 shadow">
+      <i class="fa-solid fa-lock text-xs"></i>
+    </button>
+  </div>
+</header>
+
+<!-- 헤더 고정 높이만큼 본문을 밀어주는 완충 영역 (아이폰 노치 높이 자동 가산) -->
+<div style="height: calc(env(safe-area-inset-top, 0px) + 54px);"></div>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 overflow-x-hidden selection:bg-red-500 selection:text-white">
   <!-- ================= 링크 접속 시 첫 화면 (로고 & 가입번호 1190) ================= -->
