@@ -67,10 +67,16 @@
     .animate-pulse-fast {
       animation: pulse-fast 1.5s infinite ease-in-out;
     }
+    /* 달력/시간 피커 아이콘 다크모드 대응 */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 overflow-x-hidden selection:bg-red-500 selection:text-white">
-  <!-- ================= [추가] 링크 접속 시 첫 화면 (로고 & 가입번호 1190) ================= -->
+  <!-- ================= 링크 접속 시 첫 화면 (로고 & 가입번호 1190) ================= -->
   <div id="firstLandingScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between items-center p-6 text-center overflow-y-auto">
     <div class="w-full pt-6 flex justify-end">
       <button onclick="App.closeFirstScreen()" class="text-slate-400 hover:text-white text-xs px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 transition">
@@ -115,7 +121,8 @@
       제주특별자치도 서귀포 남성직할대 의용소방대
     </div>
   </div>
-  <!-- ================= 최상단 고정 헤더 ================= -->
+
+  <!-- ================= 최상단 고정 헤더 (초대 버튼 제거 완료) ================= -->
   <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-3.5 py-3 flex items-center justify-between shadow-lg">
     <div class="flex items-center space-x-2.5 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
@@ -132,12 +139,9 @@
         </span>
       </div>
     </div>
-    <!-- 우측 초대 링크 / 대원 프로필 / 관리자 모드 버튼 -->
+    
+    <!-- 우측 대원 프로필 / 관리자 모드 버튼 (초대 버튼 삭제됨) -->
     <div class="flex items-center space-x-1.5 shrink-0">
-      <button onclick="App.openFirstScreen(true)" title="대원 초대 링크 및 가입안내" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold text-xs flex items-center space-x-1 shadow transition">
-        <i class="fa-solid fa-share-nodes"></i>
-        <span>초대</span>
-      </button>
       <div id="userProfileBadge" class="hidden items-center bg-slate-800 border border-slate-700 rounded-full pl-2.5 pr-1 py-1 text-xs">
         <span id="headerUserName" class="font-bold text-amber-400 mr-1.5 truncate max-w-[80px]">대원</span>
         <button onclick="Auth.logout()" title="로그아웃" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
@@ -154,6 +158,7 @@
       </button>
     </div>
   </header>
+
   <!-- ================= 실시간 긴급출동 최상단 배너 (발령 시 표시) ================= -->
   <div id="activeEmergencyBanner" class="hidden px-4 pt-3">
     <div class="relative overflow-hidden bg-gradient-to-r from-red-950 via-red-900 to-slate-900 border-2 border-red-500 rounded-2xl p-4 shadow-2xl animate-pulse-fast">
@@ -208,6 +213,7 @@
       </div>
     </div>
   </div>
+
   <!-- ================= 메인 뷰 컨테이너 ================= -->
   <main class="max-w-md mx-auto px-4 py-4 space-y-5">
     <!-- 1. [상황실] 탭 콘텐츠 -->
@@ -255,6 +261,7 @@
           </div>
         </form>
       </div>
+
       <!-- 실시간 출동 집계 현황판 -->
       <div id="situationRosterCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
@@ -286,6 +293,7 @@
           <!-- JS 렌더링 영역 -->
         </div>
       </div>
+
       <!-- 공지사항 위젯 -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2.5">
@@ -301,6 +309,7 @@
         </div>
       </div>
     </section>
+
     <!-- 2. [일정 및 출결] 탭 콘텐츠 -->
     <section id="tab-schedule" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
@@ -320,6 +329,7 @@
         </div>
       </div>
     </section>
+
     <!-- 3. [회비 및 결산] 탭 콘텐츠 -->
     <section id="tab-dues" class="hidden space-y-4">
       <div class="bg-gradient-to-br from-slate-900 to-navy-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
@@ -357,6 +367,7 @@
         </div>
       </div>
     </section>
+
     <!-- 4. [대원 관리] 탭 콘텐츠 -->
     <section id="tab-members" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
@@ -390,6 +401,7 @@
       </div>
     </section>
   </main>
+
   <!-- ================= 하단 네비게이션 탭 바 ================= -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 max-w-md mx-auto px-2 py-1.5 flex items-center justify-around shadow-2xl">
     <button onclick="App.switchTab('situation')" id="nav-situation" class="nav-btn flex-1 py-1.5 flex flex-col items-center justify-center text-red-500 transition">
@@ -409,6 +421,7 @@
       <span class="text-[10px] font-bold">대원명부</span>
     </button>
   </nav>
+
   <!-- ================= 모달 1: 대원 인증 ================= -->
   <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
@@ -441,6 +454,7 @@
       </div>
     </div>
   </div>
+
   <!-- ================= 모달 2: 관리자 모드 PIN 인증 ================= -->
   <div id="modalAdminPin" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
@@ -462,6 +476,7 @@
       </div>
     </div>
   </div>
+
   <!-- ================= 모달 3: 대원 정보 수정/등록 ================= -->
   <div id="modalMemberEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
@@ -504,19 +519,68 @@
       </form>
     </div>
   </div>
+
+  <!-- ================= [추가] 모달 4: 관리자 일정 등록 (숫자/달력 클릭 선택형) ================= -->
+  <div id="modalScheduleEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-extrabold text-white text-base flex items-center">
+          <i class="fa-solid fa-calendar-plus text-blue-400 mr-2"></i>훈련 및 활동 일정 등록
+        </h3>
+        <button onclick="Admin.closeScheduleModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="Admin.saveSchedule(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">훈련/일정 명칭</label>
+          <input type="text" id="schInputTitle" placeholder="예: 소방 야간 기동순찰 및 예방점검" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500 focus:outline-none">
+        </div>
+        <!-- 숫자 및 달력 피커 기반 날짜/시간 선택 영역 -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">날짜 선택</label>
+            <input type="date" id="schInputDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">시간 선택</label>
+            <input type="time" id="schInputTime" value="19:00" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500 focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">장소</label>
+          <input type="text" id="schInputLocation" placeholder="예: 서귀포소방서 직할대 청사" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">상세 내용 및 비고</label>
+          <textarea id="schInputDesc" rows="2" placeholder="준비물 및 세부 활동 지침" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-normal focus:border-blue-500 focus:outline-none"></textarea>
+        </div>
+        <div class="flex space-x-2 pt-2">
+          <button type="button" onclick="Admin.closeScheduleModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
+            취소
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs shadow">
+            등록하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= JAVASCRIPT & FIREBASE CONFIG MODULE ================= -->
   <script type="module">
     // =========================================================================
     // 🔥 FIREBASE 설정 (본인의 Firebase 프로젝트 키를 입력하면 전 대원 실시간 동기화)
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
+  apiKey: "AIzaSyCue7ypW3ATVqjA-ZhxHz1l_6KrHmQi6V4",
+  authDomain: "fire-dab81.firebaseapp.com",
+  projectId: "fire-dab81",
+  storageBucket: "fire-dab81.firebasestorage.app",
+  messagingSenderId: "804234112372",
+  appId: "1:804234112372:web:551058890de3783cde5021",
+  measurementId: "G-5BTY0W63RV"
+};
     // Firebase Modular SDK v10 CDN
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { 
@@ -525,12 +589,14 @@
       setDoc, 
       onSnapshot 
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
     // 시스템 상수
     const TEAM_JOIN_CODE = "1190";
     const ADMIN_MASTER_PIN = "1199";
     const LOCAL_STORAGE_KEY = "sgp_fire_app_state";
     const LOCAL_USER_KEY = "sgp_fire_user";
     const FIRESTORE_DOC_PATH = "sgp_fire_brigade/main_state";
+
     // 계급 정렬 순서
     const RANK_WEIGHT = {
       "대장": 1,
@@ -539,6 +605,7 @@
       "반장": 4,
       "대원": 5
     };
+
     // 초기 표준 데이터
     const initialSampleState = {
       activeEmergency: {
@@ -585,12 +652,14 @@
         monthlyDues: 20000
       }
     };
+
     // 상태 관리
     let appState = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || initialSampleState;
     let currentUser = JSON.parse(localStorage.getItem(LOCAL_USER_KEY)) || null;
     let isAdminMode = sessionStorage.getItem("sgp_admin_mode") === "true";
     let db = null;
     let isFirebaseActive = false;
+
     // Web Audio 알람
     const SoundEngine = {
       ctx: null,
@@ -621,6 +690,7 @@
         } catch(e) { console.log(e); }
       }
     };
+
     // Firebase 연동
     function initFirebase() {
       if (firebaseConfig.apiKey && firebaseConfig.projectId) {
@@ -653,9 +723,8 @@
       }
     }
     
-    // [핵심] 상태 동기화 및 회비 자동 재계산 연동 수식
+    // 상태 동기화 및 회비 자동 재계산 연동 수식
     async function syncState() {
-      // 1. 회비 수식 자동 재계산 (기초잔액 + 납부인원 * 월회비)
       if (!appState.duesSummary) {
         appState.duesSummary = { baseBalance: 0, totalBalance: 0, monthlyDues: 20000 };
       }
@@ -666,7 +735,7 @@
       
       appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
 
-      // 2. 스토리지 저장
+      // 로컬스토리지 저장
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       
       if (isFirebaseActive && db) {
@@ -679,6 +748,7 @@
       }
       App.renderAll();
     }
+
     // =========================================================================
     // 메인 UI 컨트롤러
     // =========================================================================
@@ -688,7 +758,7 @@
         initFirebase();
         this.updateUserUI();
         this.checkInitialLanding();
-        syncState(); // 첫 기동 시 수식 무결성 검증
+        syncState();
       },
       checkInitialLanding() {
         const landing = document.getElementById('firstLandingScreen');
@@ -698,15 +768,9 @@
           landing.classList.remove('hidden');
         }
       },
-      openFirstScreen(showCopyPrompt = false) {
+      openFirstScreen() {
         const landing = document.getElementById('firstLandingScreen');
         landing.classList.remove('hidden');
-        if (showCopyPrompt) {
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(window.location.href);
-            alert("📋 대원 접속 링크가 클립보드에 복사되었습니다!\n(가입번호: 1190)");
-          }
-        }
       },
       closeFirstScreen() {
         document.getElementById('firstLandingScreen').classList.add('hidden');
@@ -776,6 +840,7 @@
         MembersApp.render();
       }
     };
+
     // =========================================================================
     // 1. 긴급출동 & 상황실 모듈
     // =========================================================================
@@ -937,6 +1002,7 @@
         }
       }
     };
+
     // =========================================================================
     // 2. 일정 및 출결 모듈
     // =========================================================================
@@ -1006,8 +1072,9 @@
         syncState();
       }
     };
+
     // =========================================================================
-    // 3. 회비 및 결산 모듈 (수식 및 연동 완전 해결)
+    // 3. 회비 및 결산 모듈 (정확한 연동 수식)
     // =========================================================================
     window.Dues = {
       render() {
@@ -1016,7 +1083,6 @@
         const monthlyDues = Number(appState.duesSummary?.monthlyDues) || 20000;
         const baseBalance = Number(appState.duesSummary?.baseBalance) || 0;
         
-        // 확정 수식: 총 잔액 = 기초잔액 + (납부인원 * 월회비)
         const total = baseBalance + (paidCount * monthlyDues);
         appState.duesSummary.totalBalance = total;
 
@@ -1052,12 +1118,8 @@
         if (!isAdminMode) return;
         const m = appState.members.find(x => x.id === memberId);
         if (!m) return;
-        
-        // 상태 토글
         m.paid = !m.paid;
         m.paidDate = m.paid ? new Date().toISOString().slice(0,10) : null;
-        
-        // syncState() 호출 시 자동 수식에 의해 정확한 금액이 즉시 계산 반영됨
         syncState();
       },
       exportToExcel() {
@@ -1083,6 +1145,7 @@
         document.body.removeChild(link);
       }
     };
+
     // =========================================================================
     // 4. 대원 관리 모듈
     // =========================================================================
@@ -1114,6 +1177,7 @@
         `).join('');
       }
     };
+
     // =========================================================================
     // 5. 인증 (대원 & 관리자)
     // =========================================================================
@@ -1171,8 +1235,9 @@
         }
       }
     };
+
     // =========================================================================
-    // 6. 관리자 모듈
+    // 6. 관리자 모듈 (달력/시계 피커 기반 일정 등록 포함)
     // =========================================================================
     window.Admin = {
       toggleMode() {
@@ -1266,7 +1331,6 @@
           syncState();
         }
       },
-      // 모든 데이터 완벽 초기화
       resetAllData() {
         if (!isAdminMode) return;
         if (confirm("⚠️ 모든 출동·일정 및 회비 납부 기록을 초기화하시겠습니까?\n(회비 잔액이 0원으로 리셋되며, 모든 대원이 미납 상태로 변경됩니다)")) {
@@ -1320,24 +1384,57 @@
         });
         syncState();
       },
+
+      // [개선] 달력/시계 피커 모달 열기
       openScheduleModal() {
-        const title = prompt("훈련/일정 명칭을 입력하세요:");
-        if (!title) return;
-        const date = prompt("일시를 입력하세요 (예: 2025-03-10 (월) 19:00):");
-        if (!date) return;
-        const location = prompt("장소를 입력하세요:");
-        if (!location) return;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        document.getElementById('schInputTitle').value = '';
+        document.getElementById('schInputDate').value = todayStr;
+        document.getElementById('schInputTime').value = '19:00';
+        document.getElementById('schInputLocation').value = '서귀포소방서 직할대 청사';
+        document.getElementById('schInputDesc').value = '';
+        
+        document.getElementById('modalScheduleEdit').classList.remove('hidden');
+        document.getElementById('modalScheduleEdit').classList.add('flex');
+      },
+      closeScheduleModal() {
+        document.getElementById('modalScheduleEdit').classList.add('hidden');
+        document.getElementById('modalScheduleEdit').classList.remove('flex');
+      },
+      saveSchedule(e) {
+        e.preventDefault();
+        const title = document.getElementById('schInputTitle').value.trim();
+        const dateVal = document.getElementById('schInputDate').value; // YYYY-MM-DD
+        const timeVal = document.getElementById('schInputTime').value; // HH:mm
+        const location = document.getElementById('schInputLocation').value.trim();
+        const desc = document.getElementById('schInputDesc').value.trim();
+
+        if (!title || !dateVal || !timeVal || !location) {
+          alert("필수 항목을 모두 입력해주세요.");
+          return;
+        }
+
+        // 요일 계산
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        const dObj = new Date(dateVal);
+        const dayOfWeek = days[dObj.getDay()];
+        const formattedDate = `${dateVal} (${dayOfWeek}) ${timeVal}`;
+
         appState.schedules.unshift({
           id: 's_' + Date.now(),
           title,
-          date,
+          date: formattedDate,
           location,
-          desc: "의용소방대 정기 훈련 및 비상소집",
+          desc: desc || "의용소방대 정기 훈련 및 활동",
           attendees: {}
         });
+
+        this.closeScheduleModal();
         syncState();
+        alert("✅ 새로운 일정이 등록되었습니다.");
       }
     };
+
     // 앱 시작
     document.addEventListener("DOMContentLoaded", () => {
       App.init();
