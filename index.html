@@ -879,21 +879,29 @@ window.formatPhoneNumber = function(input) {
     // =========================================================================
     // 1. 긴급출동 & 상황실 모듈
     // =========================================================================
-    window.EmergencyApp = {
-      render() {
+          render() {
         const emg = appState.activeEmergency;
         const banner = document.getElementById('activeEmergencyBanner');
         const cancelBtn = document.getElementById('btnCancelDispatch');
+        const rosterCard = document.getElementById('situationRosterCard');
+        const standbyCard = document.getElementById('standbyStatusCard');
+
+        // 🔥 비상출동 발령 상태일 때만 현황판과 참석 집계 활성화
         if (emg && emg.active) {
-          banner.classList.remove('hidden');
+          if (banner) banner.classList.remove('hidden');
           if (cancelBtn) cancelBtn.classList.remove('hidden');
+          if (rosterCard) rosterCard.classList.remove('hidden'); // 현황판 표시
+          if (standbyCard) standbyCard.classList.add('hidden');   // 대기 안내 숨김
+
           document.getElementById('emgBannerTitle').textContent = emg.title;
           document.getElementById('emgBannerLocation').textContent = emg.location;
           document.getElementById('emgBannerDesc').textContent = emg.desc || '지시사항 없음';
           document.getElementById('emgBannerTime').textContent = emg.timestamp;
           document.getElementById('emgBannerType').textContent = emg.type;
+          
           const mapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(emg.location)}`;
           document.getElementById('emgKakaoMapBtn').href = mapUrl;
+          
           const myStatusSpan = document.getElementById('myCurrentEmgStatus');
           if (currentUser && emg.responses && emg.responses[currentUser.id]) {
             const st = emg.responses[currentUser.id];
@@ -903,11 +911,16 @@ window.formatPhoneNumber = function(input) {
             myStatusSpan.textContent = '미응답';
             myStatusSpan.className = 'text-amber-300 font-extrabold text-xs';
           }
+
+          this.renderRoster(); // 대원 응답 현황 집계 실행
         } else {
-          banner.classList.add('hidden');
+          // 🟢 평상시: 배너 및 실시간 현황판을 완전히 숨기고 정상 대기 카드로 전환
+          if (banner) banner.classList.add('hidden');
           if (cancelBtn) cancelBtn.classList.add('hidden');
+          if (rosterCard) rosterCard.classList.add('hidden');    // 현황판 숨김
+          if (standbyCard) standbyCard.classList.remove('hidden'); // 대기 안내 표시
         }
-        this.renderRoster();
+        
         this.renderNotices();
       },
       renderRoster() {
