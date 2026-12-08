@@ -265,14 +265,23 @@
         </form>
       </div>
 
-      <!-- 실시간 출동 집계 현황판 -->
-      <div id="situationRosterCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <!-- 평상시 대기 안내 카드 (출동 상황이 없을 때 표시) -->
+      <div id="standbyStatusCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-center">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-950/80 border border-emerald-800/80 flex items-center justify-center mx-auto mb-3 text-emerald-400 text-xl shadow-inner">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="text-sm font-extrabold text-white">현재 발령된 긴급출동 상황이 없습니다</h3>
+        <p class="text-xs text-slate-400 mt-1">서귀포 남성직할대 상황실 정상 대기 중</p>
+      </div>
+
+      <!-- 실시간 출동 집계 현황판 (긴급출동 발령 시에만 자동 표시) -->
+      <div id="situationRosterCard" class="hidden bg-slate-900 border border-red-900/60 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center space-x-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
             <h3 class="font-extrabold text-sm text-white">실시간 출동 현황판</h3>
           </div>
-          <span id="emgStatusTimestamp" class="text-[11px] text-emerald-400 font-bold">실시간 동기화중</span>
+          <span id="emgStatusTimestamp" class="text-[11px] text-red-400 font-bold">비상소집 집계중</span>
         </div>
         <div class="grid grid-cols-4 gap-2 mb-4 text-center">
           <div class="bg-slate-950 border border-emerald-900/60 rounded-xl p-2">
