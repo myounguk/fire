@@ -438,11 +438,16 @@
       <div class="bg-gradient-to-br from-slate-900 to-navy-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold text-slate-400">의용소방대 총 잔액</span>
-          <button onclick="Dues.exportToExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold flex items-center space-x-1 shadow transition">
-            <i class="fa-solid fa-file-excel"></i>
-            <span>엑셀 다운로드 (CSV)</span>
-          </button>
-        </div>
+        <!-- 수정 전 예시:
+<button ...>엑셀 다운로드 (CSV)</button>
+-->
+
+<!-- 수정 후: id="adminExportDuesBtn"와 class에 "hidden" 추가 -->
+<button id="adminExportDuesBtn" onclick="EmergencyApp.exportDuesCSV()" 
+        class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition active:scale-95 flex items-center space-x-1.5">
+  <i class="fa-solid fa-file-excel text-xs"></i>
+  <span>엑셀 다운로드 (CSV)</span>
+</button>
         <div class="flex items-baseline space-x-1">
           <span class="text-2xl font-black text-amber-400" id="totalDuesBalance">₩ 0</span>
           <span class="text-xs text-slate-400 font-semibold">원</span>
@@ -1196,7 +1201,18 @@
 
         this.openModal('memberDetailModal');
       },
+      renderUI() {
+        const exportBtn = document.getElementById('adminExportDuesBtn');
 
+        // 관리자 모드 여부에 따른 버튼 노출/숨김 제어
+        if (isAdminMode) {
+          if (exportBtn) exportBtn.classList.remove('hidden'); // 관리자일 때만 보임
+        } else {
+          if (exportBtn) exportBtn.classList.add('hidden');    // 일반 대원일 땐 숨김
+        }
+
+        // ... 기존의 나머지 renderUI 코드 유지 ...
+      },
       // 대원 정보 저장 (직책, 연락처, 주소)
       async saveMemberDetail() {
         const id = document.getElementById('detailMemberId').value;
