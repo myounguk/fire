@@ -7,7 +7,7 @@
   <!-- 카카오톡 링크 공유 썸네일 (Open Graph) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="서귀포 남성직할대 의용소방대">
-  <meta property="og:description" content="실시간 비상출동 전파, 일정·근무 배정, 대원 조직도 및 회비 현황">
+  <meta property="og:description" content="실시간 비상출동 전파, 공지사항, 일정·대타 배정, 대원 조직도 및 회비 현황">
   <meta property="og:image" content="./logo.png">
   <!-- 스마트폰 홈 화면 바로가기 아이콘 (iOS & Android) -->
   <link rel="icon" type="image/png" href="./logo.png">
@@ -30,7 +30,7 @@
     .animate-emergency { animation: pulse-red 1.8s infinite; }
   </style>
 </head>
-<body class="pb-24 text-gray-800">
+<body class="pb-28 text-gray-800">
   <!-- 상단 헤더 -->
   <header class="bg-red-700 text-white p-4 shadow-md sticky top-0 z-30 flex items-center justify-between">
     <div class="flex items-center space-x-3">
@@ -40,12 +40,13 @@
         <p class="text-xs text-red-100">의용소방대 실시간 통합 관리</p>
       </div>
     </div>
-    <div id="userBadge" class="hidden text-xs bg-red-800 px-2.5 py-1.5 rounded-lg border border-red-600">
+    <div id="userBadge" class="hidden text-xs bg-red-800 px-2.5 py-1.5 rounded-lg border border-red-600 flex items-center gap-1.5">
+      <span id="adminBadgeText" class="hidden bg-yellow-400 text-black text-[10px] font-black px-1.5 py-0.5 rounded">관리자</span>
       <span id="headerUserName" class="font-bold"></span> <span id="headerUserRank"></span>
     </div>
   </header>
 
-  <!-- 🚨 긴급 비상출동 실시간 상단 알림 배너 (상황 발생 시 모든 탭에서 노출) -->
+  <!-- 🚨 긴급 비상출동 실시간 상단 알림 배너 -->
   <div id="topEmergencyBanner" class="hidden bg-gradient-to-r from-red-600 to-amber-600 text-white p-3 shadow-lg flex items-center justify-between cursor-pointer sticky top-[68px] z-20 animate-emergency" onclick="switchTab('emergency')">
     <div class="flex items-center space-x-2.5">
       <span class="text-xl">🚨</span>
@@ -65,7 +66,7 @@
         <h2 class="text-xl font-bold text-gray-900">대원 인증 및 가입</h2>
         <p class="text-xs text-gray-500 mt-1">서귀포 남성직할대 대원 전용 시스템입니다.</p>
       </div>
-      <!-- 탭 전환: 로그인 / 신규 가입 -->
+      <!-- 탭 전환 -->
       <div class="flex border-b mb-5">
         <button id="btnShowLogin" onclick="toggleAuthMode('login')" class="flex-1 py-2.5 text-sm font-bold text-red-700 border-b-2 border-red-700">기존 대원 로그인</button>
         <button id="btnShowSignup" onclick="toggleAuthMode('signup')" class="flex-1 py-2.5 text-sm font-medium text-gray-400">신규 대원 가입</button>
@@ -125,6 +126,20 @@
   <!-- 2. 메인 앱 화면 (로그인 완료 후 표시) -->
   <main id="appSection" class="hidden max-w-lg mx-auto p-4 space-y-4">
 
+    <!-- 📢 주요 공지사항 컨테이너 (실시간 및 신규 배지 표시) -->
+    <div id="noticeSection" class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-extrabold text-gray-700 flex items-center gap-1.5">
+          <span>📢</span> 직할대 주요 공지
+          <span id="badge-notice-new" class="hidden bg-red-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full animate-pulse">NEW 0</span>
+        </h3>
+        <button onclick="markAllNoticesRead()" class="text-[11px] text-gray-400 hover:text-gray-600 underline">모두 읽음</button>
+      </div>
+      <div id="noticeList" class="space-y-2">
+        <div class="bg-white rounded-xl p-3 text-xs text-gray-400 text-center">등록된 공지사항이 없습니다.</div>
+      </div>
+    </div>
+
     <!-- [탭 1] 🚨 비상 출동 및 상황 전파 -->
     <section id="tab-emergency" class="space-y-4">
       <div class="flex items-center justify-between">
@@ -134,17 +149,10 @@
           </h2>
           <p class="text-[11px] text-gray-500">화재·재난 비상소집 및 실시간 출동 인원 파악</p>
         </div>
-        <button id="btnOpenAddEmergency" onclick="openEmergencyModal()" class="hidden bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold shadow-sm animate-pulse">
-          + 출동 발령
-        </button>
       </div>
-
-      <!-- 활성 출동 상황 카드 컨테이너 -->
       <div id="activeEmergencyContainer" class="space-y-3">
         <p class="text-center text-sm text-gray-400 py-6">출동 상황을 불러오는 중입니다...</p>
       </div>
-
-      <!-- 지난 출동 이력 아카이브 -->
       <div class="pt-4 border-t border-gray-200">
         <h3 class="text-xs font-bold text-gray-500 mb-2.5">📋 최근 출동 및 소집 이력</h3>
         <div id="pastEmergencyList" class="space-y-2">
@@ -153,19 +161,21 @@
       </div>
     </section>
 
-    <!-- [탭 2] 일정 및 근무 모집 -->
+    <!-- [탭 2] 일정 및 근무 모집 (참여 / 대타 / 불참 기능 완비) -->
     <section id="tab-schedule" class="hidden space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-gray-800">📅 근무 및 행사 일정</h2>
-        <button id="btnOpenAddSchedule" onclick="openScheduleModal()" class="hidden bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold shadow-sm">+ 일정 등록</button>
+        <div>
+          <h2 class="text-base font-bold text-gray-800">📅 근무 및 행사 일정</h2>
+          <p class="text-[11px] text-gray-500">참여, 대타 및 불참 등록을 실시간으로 관리합니다.</p>
+        </div>
       </div>
       <!-- 필터 버튼 -->
       <div class="flex space-x-2 text-xs">
         <button onclick="setScheduleFilter('upcoming')" id="filter-upcoming" class="px-3 py-1.5 rounded-full bg-red-700 text-white font-bold">다가오는 일정</button>
-        <button onclick="setScheduleFilter('mine')" id="filter-mine" class="px-3 py-1.5 rounded-full bg-white text-gray-600 border">내 근무만</button>
+        <button onclick="setScheduleFilter('mine')" id="filter-mine" class="px-3 py-1.5 rounded-full bg-white text-gray-600 border">내 근무/대타</button>
         <button onclick="setScheduleFilter('past')" id="filter-past" class="px-3 py-1.5 rounded-full bg-white text-gray-600 border">지난 일정</button>
       </div>
-      <!-- 일정 리스트 컨테이너 -->
+      <!-- 일정 리스트 -->
       <div id="scheduleList" class="space-y-3">
         <p class="text-center text-sm text-gray-400 py-8">일정을 불러오는 중입니다...</p>
       </div>
@@ -182,32 +192,30 @@
 
     <!-- [탭 4] 회비 납부 및 장부 -->
     <section id="tab-dues" class="hidden space-y-4">
-      <!-- 잔액 및 계좌 요약 카드 -->
       <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white rounded-2xl p-5 shadow-md">
         <div class="flex justify-between items-start">
           <div>
             <p class="text-xs text-gray-300">현재 남성직할대 회비 잔액</p>
             <p class="text-2xl font-extrabold mt-1"><span id="totalBalanceDisplay">0</span>원</p>
           </div>
-          <button id="btnEditBalance" onclick="editDuesSummary()" class="hidden text-xs bg-gray-700 px-2.5 py-1 rounded border border-gray-600">잔액/계좌 수정</button>
+          <button onclick="openAdminCenterTab('dues')" class="text-xs bg-gray-700 hover:bg-gray-600 px-2.5 py-1 rounded border border-gray-600">잔액/계좌 설정</button>
         </div>
         <div class="mt-4 pt-3 border-t border-gray-700 flex items-center justify-between text-xs">
           <span id="accountDisplay" class="text-gray-300">계좌 정보 미등록</span>
-          <button onclick="copyAccount()" class="bg-red-600 px-2.5 py-1 rounded font-bold text-white">계좌복사</button>
+          <button onclick="copyAccount()" class="bg-red-600 px-2.5 py-1 rounded font-bold text-white active:bg-red-700">계좌복사</button>
         </div>
       </div>
-      <!-- 월별 회비 납부 현황 -->
       <div class="bg-white rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-bold text-gray-800">월별 회비 납부 현황</h3>
           <input type="month" id="duesMonthPicker" onchange="renderDuesMembers()" class="border rounded-lg px-2 py-1 text-xs font-bold text-gray-700">
         </div>
-        <p id="adminDuesHint" class="hidden text-[11px] text-red-600 mb-2">* 관리자 모드: 대원 이름을 터치하면 납부/미납 상태가 변경됩니다.</p>
+        <p id="adminDuesHint" class="hidden text-[11px] text-red-600 mb-2">* 관리자 모드 활성: 대원을 누르면 납부/미납이 즉시 변경됩니다.</p>
         <div id="duesMemberGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </section>
 
-    <!-- [탭 5] 내 정보 및 설정/탈퇴 -->
+    <!-- [탭 5] 내 정보 및 탈퇴 -->
     <section id="tab-my" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex items-center space-x-3 border-b pb-4">
@@ -231,103 +239,155 @@
             <p class="text-base font-extrabold mt-0.5" id="myCurrentMonthDues">-</p>
           </div>
         </div>
-        <!-- 관리자 권한 전환 (총무/대장용) -->
-        <div class="pt-2 border-t">
-          <button onclick="toggleAdminMode()" class="w-full py-2.5 text-xs font-bold text-gray-700 bg-gray-100 rounded-xl">
-            🔐 임원진(관리자) 모드 전환
-          </button>
-        </div>
-        <div class="flex space-x-2 pt-2">
+        <div class="flex space-x-2 pt-2 border-t">
           <button onclick="handleLogout()" class="flex-1 py-2.5 text-xs font-bold text-gray-600 border rounded-xl">로그아웃</button>
-          <button onclick="handleWithdraw()" class="flex-1 py-2.5 text-xs font-bold text-red-600 border border-red-200 bg-red-50 rounded-xl">대원 탈퇴(정보삭제)</button>
+          <button onclick="handleWithdraw()" class="flex-1 py-2.5 text-xs font-bold text-red-600 border border-red-200 bg-red-50 rounded-xl">대원 탈퇴</button>
         </div>
       </div>
     </section>
+
+    <!-- 🌟 화면 최하단: [관리자 모드] 바로가기 바 -->
+    <footer class="pt-4 pb-2 text-center">
+      <button onclick="handleBottomAdminClick()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full text-[11px] font-bold shadow-sm transition-colors">
+        <span class="text-xs">⚙️</span>
+        <span id="footerAdminBtnLabel">임원진(관리자) 모드 접속</span>
+      </button>
+    </footer>
   </main>
 
-  <!-- 🚨 긴급 비상출동 발령 모달 (관리자용) -->
-  <div id="emergencyModal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-extrabold text-base text-red-700 flex items-center gap-1">🚨 긴급 비상출동 발령</h3>
-        <button onclick="closeEmergencyModal()" class="text-gray-400 text-lg font-bold">&times;</button>
+  <!-- 🎛️ [통합 관리자 센터 모달] -->
+  <div id="adminCenterModal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-lg">⚙️</span>
+          <div>
+            <h3 class="font-extrabold text-base text-gray-900">남성직할대 관리자 센터</h3>
+            <p class="text-[11px] text-gray-500">공지·출동·일정·회비 원스톱 통합 관리</p>
+          </div>
+        </div>
+        <button onclick="closeAdminCenterModal()" class="text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
       </div>
-      <div>
-        <label class="text-xs font-bold text-gray-700">출동/재난 유형 *</label>
-        <select id="emType" class="w-full p-2.5 border rounded-xl text-sm mt-1 bg-white font-bold text-red-800">
-          <option value="화재 출동 (지원)">🔥 화재 출동 (진화/교통지원)</option>
-          <option value="태풍/풍수해 재난 대비">🌊 태풍/풍수해 재난 대비</option>
-          <option value="실종자/인명 수색">🔍 실종자/인명 수색 활동</option>
-          <option value="긴급 비상소집">📢 긴급 비상소집 (센터 집결)</option>
-          <option value="의용소방대 비상훈련">🚒 비상 기동 훈련</option>
-          <option value="기타 긴급상황">⚠️ 기타 긴급상황</option>
-        </select>
+
+      <div class="grid grid-cols-4 gap-1 border-b pb-2 text-[11px] font-bold text-center">
+        <button onclick="switchAdminSubTab('notice')" id="subtab-btn-notice" class="py-2 rounded-lg bg-red-50 text-red-700 font-extrabold">📢 공지/카톡</button>
+        <button onclick="switchAdminSubTab('emergency')" id="subtab-btn-emergency" class="py-2 rounded-lg text-gray-500">🚨 비상출동</button>
+        <button onclick="switchAdminSubTab('schedule')" id="subtab-btn-schedule" class="py-2 rounded-lg text-gray-500">📅 일정등록</button>
+        <button onclick="switchAdminSubTab('dues')" id="subtab-btn-dues" class="py-2 rounded-lg text-gray-500">💰 회비설정</button>
       </div>
-      <div>
-        <label class="text-xs font-bold text-gray-700">사고/출동 장소 (주소) *</label>
-        <input type="text" id="emLocation" placeholder="예: 서귀포시 서귀동 123-4 (중앙시장 부근)" class="w-full p-2.5 border rounded-xl text-sm mt-1">
-      </div>
-      <div class="grid grid-cols-2 gap-2">
+
+      <!-- 공지사항 탭 -->
+      <div id="subtab-notice" class="space-y-3">
         <div>
-          <label class="text-xs font-bold text-gray-700">집결 장소 *</label>
-          <input type="text" id="emAssemblyPoint" value="직할센터 앞 / 현장" class="w-full p-2.5 border rounded-xl text-sm mt-1">
+          <label class="text-xs font-bold text-gray-700">공지 제목 *</label>
+          <input type="text" id="admNoticeTitle" placeholder="예: 4월 정기 월례회의 및 야간순찰 안내" class="w-full p-2.5 border rounded-xl text-xs mt-1">
         </div>
         <div>
-          <label class="text-xs font-bold text-gray-700">집결 시간 *</label>
-          <input type="text" id="emAssemblyTime" placeholder="예: 즉시 집결 (14:30한)" class="w-full p-2.5 border rounded-xl text-sm mt-1">
+          <label class="text-xs font-bold text-gray-700">공지 상세 내용 *</label>
+          <textarea id="admNoticeContent" rows="4" placeholder="대원들에게 전달할 상세 내용, 일시, 장소, 준비물 등을 입력하세요." class="w-full p-2.5 border rounded-xl text-xs mt-1"></textarea>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="checkbox" id="admNoticeImportant" class="w-4 h-4 text-red-600 rounded">
+          <label for="admNoticeImportant" class="text-xs font-bold text-red-700">중요 공지 (상단 강조 표시)</label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="saveNotice(false)" class="py-3 bg-gray-800 text-white rounded-xl text-xs font-bold">📢 공지만 등록</button>
+          <button onclick="saveNotice(true)" class="py-3 bg-yellow-400 text-yellow-950 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm active:bg-yellow-500">
+            <span>💬 등록 &amp; 카톡 전파</span>
+          </button>
         </div>
       </div>
-      <div>
-        <label class="text-xs font-bold text-gray-700">복장 및 지참물</label>
-        <input type="text" id="emDressCode" value="기동복 + 안전모 + 안전화" class="w-full p-2.5 border rounded-xl text-sm mt-1">
+
+      <!-- 비상출동 탭 -->
+      <div id="subtab-emergency" class="space-y-3 hidden">
+        <div>
+          <label class="text-xs font-bold text-gray-700">출동/재난 유형 *</label>
+          <select id="admEmType" class="w-full p-2.5 border rounded-xl text-xs mt-1 bg-white font-bold text-red-800">
+            <option value="화재 출동 (지원)">🔥 화재 출동 (진화/교통지원)</option>
+            <option value="태풍/풍수해 재난 대비">🌊 태풍/풍수해 재난 대비</option>
+            <option value="실종자/인명 수색">🔍 실종자/인명 수색 활동</option>
+            <option value="긴급 비상소집">📢 긴급 비상소집 (센터 집결)</option>
+            <option value="의용소방대 비상훈련">🚒 비상 기동 훈련</option>
+            <option value="기타 긴급상황">⚠️ 기타 긴급상황</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">사고/출동 장소 (주소) *</label>
+          <input type="text" id="admEmLocation" placeholder="예: 서귀포시 서귀동 123-4" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-bold text-gray-700">집결 장소 *</label>
+            <input type="text" id="admEmAssemblyPoint" value="직할센터 앞 / 현장" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-700">집결 시간 *</label>
+            <input type="text" id="admEmAssemblyTime" placeholder="예: 즉시 집결" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">복장 및 지참물</label>
+          <input type="text" id="admEmDressCode" value="기동복 + 안전모 + 안전화" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">지시사항</label>
+          <textarea id="admEmDetails" rows="2" placeholder="전달사항 입력" class="w-full p-2.5 border rounded-xl text-xs mt-1"></textarea>
+        </div>
+        <button onclick="saveAdminEmergency()" class="w-full py-3 bg-red-700 text-white rounded-xl text-xs font-bold shadow-md">🚨 비상출동 즉시 발령</button>
       </div>
-      <div>
-        <label class="text-xs font-bold text-gray-700">상황 상세 내용 / 지시사항</label>
-        <textarea id="emDetails" rows="2" placeholder="예: 상가 2층 화재 발생. 차량 통제 및 잔불 정리 지원 바랍니다." class="w-full p-2.5 border rounded-xl text-sm mt-1"></textarea>
+
+      <!-- 일정등록 탭 -->
+      <div id="subtab-schedule" class="space-y-3 hidden">
+        <div>
+          <label class="text-xs font-bold text-gray-700">날짜 *</label>
+          <input type="date" id="admSchedDate" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">일정/행사명 *</label>
+          <input type="text" id="admSchedTitle" placeholder="예: 화재 취약지 야간 순찰" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-bold text-gray-700">필요 인원(명)</label>
+            <input type="number" id="admSchedMax" value="2" min="1" max="50" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-700">집결시간/장소</label>
+            <input type="text" id="admSchedNote" placeholder="예: 19:30 센터 앞" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+          </div>
+        </div>
+        <button onclick="saveAdminSchedule()" class="w-full py-3 bg-red-700 text-white rounded-xl text-xs font-bold shadow">📅 새 일정 등록하기</button>
       </div>
-      <div class="flex space-x-2 pt-2">
-        <button onclick="closeEmergencyModal()" class="flex-1 py-2.5 bg-gray-100 rounded-xl text-xs font-bold text-gray-600">취소</button>
-        <button onclick="saveNewEmergency()" class="flex-1 py-2.5 bg-red-700 text-white rounded-xl text-xs font-bold shadow-md">즉시 발령하기</button>
+
+      <!-- 회비설정 탭 -->
+      <div id="subtab-dues" class="space-y-3 hidden">
+        <div>
+          <label class="text-xs font-bold text-gray-700">현재 총 회비 잔액 (숫자만) *</label>
+          <input type="number" id="admDuesBalance" placeholder="예: 2500000" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">회비 입금 계좌정보 *</label>
+          <input type="text" id="admDuesAccount" placeholder="예: 농협 000-0000-0000-00 (총무)" class="w-full p-2.5 border rounded-xl text-xs mt-1">
+        </div>
+        <button onclick="saveAdminDues()" class="w-full py-3 bg-red-700 text-white rounded-xl text-xs font-bold shadow">💰 잔액 및 계좌정보 저장</button>
+      </div>
+
+      <div class="border-t pt-3 flex justify-between items-center text-xs">
+        <span class="text-gray-400 text-[11px]">관리자 권한 유지 중</span>
+        <button onclick="exitAdminMode()" class="text-gray-500 hover:text-red-700 underline text-xs">관리자 모드 끄기</button>
       </div>
     </div>
   </div>
 
-  <!-- 신규 일정 등록 모달 (관리자용) -->
-  <div id="scheduleModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
-      <h3 class="font-bold text-base">신규 일정 등록</h3>
-      <div>
-        <label class="text-xs font-bold text-gray-600">날짜</label>
-        <input type="date" id="schedDate" class="w-full p-2.5 border rounded-xl text-sm mt-1">
-      </div>
-      <div>
-        <label class="text-xs font-bold text-gray-600">일정/행사명</label>
-        <input type="text" id="schedTitle" placeholder="예: 안전지킴이 활동 / 화재예방 캠페인" class="w-full p-2.5 border rounded-xl text-sm mt-1">
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="text-xs font-bold text-gray-600">필요 인원(명)</label>
-          <input type="number" id="schedMax" value="2" min="1" max="50" class="w-full p-2.5 border rounded-xl text-sm mt-1">
-        </div>
-        <div>
-          <label class="text-xs font-bold text-gray-600">집결시간/장소</label>
-          <input type="text" id="schedNote" placeholder="예: 19:00 센터 앞" class="w-full p-2.5 border rounded-xl text-sm mt-1">
-        </div>
-      </div>
-      <div class="flex space-x-2 pt-2">
-        <button onclick="closeScheduleModal()" class="flex-1 py-2.5 bg-gray-100 rounded-xl text-xs font-bold">취소</button>
-        <button onclick="saveNewSchedule()" class="flex-1 py-2.5 bg-red-700 text-white rounded-xl text-xs font-bold">등록하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 하단 고정 네비게이션 바 (5개 탭) -->
+  <!-- 하단 고정 네비게이션 바 (신규 알림 배지 탑재) -->
   <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-40 flex justify-around text-[11px] text-gray-500">
-    <button onclick="switchTab('emergency')" id="nav-emergency" class="flex-1 py-2.5 flex flex-col items-center tab-active">
+    <button onclick="switchTab('emergency')" id="nav-emergency" class="flex-1 py-2.5 flex flex-col items-center tab-active relative">
       <span class="text-base mb-0.5">🚨</span><span>출동상황</span>
+      <span id="badge-emergency-tab" class="hidden absolute top-1 right-1/4 bg-red-600 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center animate-pulse">0</span>
     </button>
-    <button onclick="switchTab('schedule')" id="nav-schedule" class="flex-1 py-2.5 flex flex-col items-center">
+    <button onclick="switchTab('schedule')" id="nav-schedule" class="flex-1 py-2.5 flex flex-col items-center relative">
       <span class="text-base mb-0.5">📅</span><span>일정/모집</span>
+      <span id="badge-schedule-tab" class="hidden absolute top-1 right-1/4 bg-red-600 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center animate-pulse">0</span>
     </button>
     <button onclick="switchTab('members')" id="nav-members" class="flex-1 py-2.5 flex flex-col items-center">
       <span class="text-base mb-0.5">🚒</span><span>대원조직</span>
@@ -345,11 +405,11 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
-      onSnapshot, arrayUnion, arrayRemove, query, orderBy
+      deleteField, onSnapshot, arrayUnion, arrayRemove, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     // =========================================================================
-    // [필수 설정] 본인의 Firebase 프로젝트 설정값으로 아래 내용을 교체하세요!
+    // [필수 설정] 본인의 Firebase 설정값 유지
     // =========================================================================
     const firebaseConfig = {
   apiKey: "AIzaSyCue7ypW3ATVqjA-ZhxHz1l_6KrHmQi6V4",
@@ -361,18 +421,24 @@
   measurementId: "G-5BTY0W63RV"
 };
 
-    const TEAM_JOIN_CODE = "1190";      // 신규 대원 가입 코드 (변경 가능)
-    const ADMIN_MASTER_PIN = "1199";    // 관리자(임원진) 마스터 PIN (변경 가능)
+    const TEAM_JOIN_CODE = "1190";      // 대원 가입 코드
+    const ADMIN_MASTER_PIN = "1199";    // 관리자(임원진) 마스터 PIN
     // =========================================================================
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let app, db;
+    try {
+      app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.error("Firebase 초기화 에러:", e);
+    }
 
     // 전역 상태 변수
     let currentUser = null;
     let allMembers = [];
     let allSchedules = [];
     let allEmergencies = [];
+    let allNotices = [];
     let duesSummary = { totalBalance: 0, accountInfo: "농협 000-0000-0000 (총무)" };
     let monthlyPaidMap = {};
     let scheduleFilter = 'upcoming';
@@ -391,7 +457,6 @@
       }
     });
 
-    // 인증 모드 토글
     window.toggleAuthMode = (mode) => {
       const isLogin = mode === 'login';
       document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
@@ -404,7 +469,6 @@
         : "flex-1 py-2.5 text-sm font-medium text-gray-400";
     };
 
-    // 대원 가입
     window.handleSignup = async (e) => {
       e.preventDefault();
       const name = document.getElementById('regName').value.trim();
@@ -419,51 +483,64 @@
         return;
       }
 
-      const memberId = `${name}_${pin}`;
-      const memberRef = doc(db, "members", memberId);
-      const snap = await getDoc(memberRef);
-      if (snap.exists()) {
-        alert("이미 가입된 이름과 비밀번호 조합입니다. 로그인 탭에서 입장해주세요.");
-        return;
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = "가입 처리 중...";
+
+      try {
+        const memberId = `${name}_${pin}`;
+        const memberRef = doc(db, "members", memberId);
+        const snap = await getDoc(memberRef);
+        if (snap.exists()) {
+          alert("이미 가입된 대원입니다. 기존 대원 로그인 탭에서 입장해주세요.");
+          return;
+        }
+
+        const newMember = {
+          id: memberId, name, rank, role: role || rank, phone, pin,
+          isAdmin: false, joinedAt: new Date().toISOString()
+        };
+
+        await setDoc(memberRef, newMember);
+        currentUser = newMember;
+        localStorage.setItem('seogwipo_fire_user', JSON.stringify(currentUser));
+        alert(`${name} ${rank}님 환영합니다! 가입이 완료되었습니다.`);
+        enterApp();
+      } catch (err) {
+        alert("가입 오류: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "가입 완료 및 시작";
       }
-
-      const newMember = {
-        id: memberId,
-        name,
-        rank,
-        role: role || rank,
-        phone,
-        pin,
-        isAdmin: false,
-        joinedAt: new Date().toISOString()
-      };
-
-      await setDoc(memberRef, newMember);
-      currentUser = newMember;
-      localStorage.setItem('seogwipo_fire_user', JSON.stringify(currentUser));
-      alert(`${name} ${rank}님, 가입이 완료되었습니다!`);
-      enterApp();
     };
 
-    // 로그인
     window.handleLogin = async (e) => {
       e.preventDefault();
       const name = document.getElementById('loginName').value.trim();
       const pin = document.getElementById('loginPin').value.trim();
       const memberId = `${name}_${pin}`;
 
-      const snap = await getDoc(doc(db, "members", memberId));
-      if (!snap.exists()) {
-        alert("일치하는 대원 정보가 없습니다. 신규 가입 탭에서 먼저 가입해주세요.");
-        return;
-      }
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = "로그인 중...";
 
-      currentUser = snap.data();
-      localStorage.setItem('seogwipo_fire_user', JSON.stringify(currentUser));
-      enterApp();
+      try {
+        const snap = await getDoc(doc(db, "members", memberId));
+        if (!snap.exists()) {
+          alert("일치하는 대원 정보가 없습니다. 이름과 비밀번호를 확인해주세요.");
+          return;
+        }
+        currentUser = snap.data();
+        localStorage.setItem('seogwipo_fire_user', JSON.stringify(currentUser));
+        enterApp();
+      } catch (err) {
+        alert("로그인 오류: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "입장하기";
+      }
     };
 
-    // 로그아웃
     window.handleLogout = () => {
       if (confirm("로그아웃 하시겠습니까?")) {
         localStorage.removeItem('seogwipo_fire_user');
@@ -471,54 +548,84 @@
       }
     };
 
-    // 탈퇴
     window.handleWithdraw = async () => {
-      const check = prompt("탈퇴 시 대원 명부에서 모든 정보가 삭제됩니다.\n탈퇴를 원하시면 본인의 성명을 정확히 입력하세요.");
+      const check = prompt("탈퇴 시 대원 명부에서 모든 정보가 삭제됩니다.\n탈퇴를 원하시면 본인의 성명을 입력하세요.");
       if (check === currentUser.name) {
         await deleteDoc(doc(db, "members", currentUser.id));
         localStorage.removeItem('seogwipo_fire_user');
-        alert("탈퇴 처리가 완료되었습니다.");
+        alert("탈퇴 처리되었습니다.");
         location.reload();
-      } else if (check !== null) {
-        alert("성명이 일치하지 않아 취소되었습니다.");
       }
     };
 
-    // 관리자 토글
-    window.toggleAdminMode = async () => {
-      if (currentUser.isAdmin) {
-        if (confirm("관리자 모드를 해제하시겠습니까?")) {
-          currentUser.isAdmin = false;
-          await updateDoc(doc(db, "members", currentUser.id), { isAdmin: false });
+    // 하단 관리자 버튼
+    window.handleBottomAdminClick = () => {
+      if (!currentUser.isAdmin) {
+        const code = prompt("임원진(총무/대장) 관리자 비밀번호를 입력하세요:");
+        if (code === ADMIN_MASTER_PIN) {
+          currentUser.isAdmin = true;
+          updateDoc(doc(db, "members", currentUser.id), { isAdmin: true });
           localStorage.setItem('seogwipo_fire_user', JSON.stringify(currentUser));
           updateAdminUI();
+          openAdminCenterModal();
+        } else if (code !== null) {
+          alert("비밀번호가 일치하지 않습니다.");
         }
-        return;
+      } else {
+        openAdminCenterModal();
       }
-      const code = prompt("임원진(총무/대장) 관리자 비밀번호를 입력하세요:");
-      if (code === ADMIN_MASTER_PIN) {
-        currentUser.isAdmin = true;
-        await updateDoc(doc(db, "members", currentUser.id), { isAdmin: true });
+    };
+
+    window.exitAdminMode = async () => {
+      if (confirm("관리자 모드를 종료하시겠습니까?")) {
+        currentUser.isAdmin = false;
+        await updateDoc(doc(db, "members", currentUser.id), { isAdmin: false });
         localStorage.setItem('seogwipo_fire_user', JSON.stringify(currentUser));
-        alert("관리자 모드가 활성화되었습니다. 비상출동 발령, 일정 등록 및 회비 관리가 가능합니다.");
+        closeAdminCenterModal();
         updateAdminUI();
-      } else if (code !== null) {
-        alert("비밀번호가 틀렸습니다.");
       }
     };
 
     function updateAdminUI() {
-      const isAdmin = currentUser?.isAdmin;
-      document.getElementById('btnOpenAddEmergency').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnOpenAddSchedule').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btnEditBalance').classList.toggle('hidden', !isAdmin);
+      const isAdmin = !!currentUser?.isAdmin;
+      document.getElementById('adminBadgeText').classList.toggle('hidden', !isAdmin);
       document.getElementById('adminDuesHint').classList.toggle('hidden', !isAdmin);
+      document.getElementById('footerAdminBtnLabel').textContent = isAdmin ? "⚙️ 관리자 센터 열기 (관리자 모드 활성)" : "임원진(관리자) 모드 접속";
+      renderNotices();
       renderEmergencies();
       renderSchedules();
       renderDuesMembers();
     }
 
-    // 앱 진입
+    window.openAdminCenterModal = () => {
+      document.getElementById('adminCenterModal').classList.remove('hidden');
+      document.getElementById('admDuesBalance').value = duesSummary.totalBalance || 0;
+      document.getElementById('admDuesAccount').value = duesSummary.accountInfo || '';
+    };
+
+    window.closeAdminCenterModal = () => {
+      document.getElementById('adminCenterModal').classList.add('hidden');
+    };
+
+    window.openAdminCenterTab = (subTabName) => {
+      if (!currentUser.isAdmin) {
+        handleBottomAdminClick();
+        return;
+      }
+      openAdminCenterModal();
+      switchAdminSubTab(subTabName);
+    };
+
+    window.switchAdminSubTab = (tab) => {
+      ['notice', 'emergency', 'schedule', 'dues'].forEach(t => {
+        document.getElementById(`subtab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`subtab-btn-${t}`);
+        btn.className = (t === tab)
+          ? "py-2 rounded-lg bg-red-50 text-red-700 font-extrabold"
+          : "py-2 rounded-lg text-gray-500 font-bold";
+      });
+    };
+
     function enterApp() {
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('appSection').classList.remove('hidden');
@@ -533,9 +640,16 @@
       subscribeRealtimeData();
     }
 
-    // 실시간 리스너 구독
+    // 실시간 감시자
     function subscribeRealtimeData() {
-      // 1. 대원 명부
+      // 1. 공지사항
+      onSnapshot(query(collection(db, "notices"), orderBy("createdAt", "desc")), (snapshot) => {
+        allNotices = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderNotices();
+        updateNotificationBadges();
+      });
+
+      // 2. 대원 명부
       onSnapshot(collection(db, "members"), (snapshot) => {
         allMembers = snapshot.docs.map(d => d.data());
         allMembers.sort((a, b) => (rankOrder[a.rank] || 99) - (rankOrder[b.rank] || 99) || a.name.localeCompare(b.name));
@@ -543,28 +657,30 @@
         renderDuesMembers();
       });
 
-      // 2. 비상 출동 상황 (실시간 감시)
+      // 3. 비상 출동
       onSnapshot(query(collection(db, "emergencies"), orderBy("createdAt", "desc")), (snapshot) => {
         allEmergencies = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         renderEmergencies();
         updateMyStats();
+        updateNotificationBadges();
       });
 
-      // 3. 근무 일정
+      // 4. 근무 일정
       onSnapshot(query(collection(db, "schedules"), orderBy("date", "asc")), (snapshot) => {
         allSchedules = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         renderSchedules();
         updateMyStats();
+        updateNotificationBadges();
       });
 
-      // 4. 회비 요약
+      // 5. 회비 잔액/계좌
       onSnapshot(doc(db, "dues", "summary"), (snap) => {
         if (snap.exists()) duesSummary = snap.data();
         document.getElementById('totalBalanceDisplay').textContent = Number(duesSummary.totalBalance || 0).toLocaleString();
         document.getElementById('accountDisplay').textContent = duesSummary.accountInfo || "계좌 정보 미등록";
       });
 
-      // 5. 월별 회비 납부 내역
+      // 6. 월별 회비 납부 내역
       onSnapshot(collection(db, "dues_monthly"), (snapshot) => {
         monthlyPaidMap = {};
         snapshot.docs.forEach(d => {
@@ -575,19 +691,419 @@
       });
     }
 
-    // 탭 전환
+    // =========================================================================
+    // 🔴 [신규 알림 숫자 배지 시스템]
+    // =========================================================================
+    function updateNotificationBadges() {
+      if (!currentUser) return;
+
+      // 1. 공지사항 미확인 카운트
+      const lastSeenNoticeTime = localStorage.getItem('fire_seen_notice_time') || '1970-01-01T00:00:00.000Z';
+      const unreadNotices = allNotices.filter(n => (n.createdAt || '') > lastSeenNoticeTime);
+      const noticeBadge = document.getElementById('badge-notice-new');
+      if (unreadNotices.length > 0) {
+        noticeBadge.textContent = `NEW ${unreadNotices.length}`;
+        noticeBadge.classList.remove('hidden');
+      } else {
+        noticeBadge.classList.add('hidden');
+      }
+
+      // 2. 비상출동 미응답 카운트
+      const unreadEmergencies = allEmergencies.filter(e => {
+        if (e.status !== 'active') return false;
+        const myResp = (e.responses || {})[currentUser.id];
+        return !myResp; // 아직 응답하지 않은 활성 출동
+      });
+      const emBadge = document.getElementById('badge-emergency-tab');
+      if (unreadEmergencies.length > 0) {
+        emBadge.textContent = unreadEmergencies.length;
+        emBadge.classList.remove('hidden');
+      } else {
+        emBadge.classList.add('hidden');
+      }
+
+      // 3. 다가오는 신규 일정 미확인 카운트
+      const lastSeenSchedTime = localStorage.getItem('fire_seen_schedule_time') || '1970-01-01T00:00:00.000Z';
+      const today = new Date().toISOString().split('T')[0];
+      const newSchedules = allSchedules.filter(s => s.date >= today && (s.createdAt || '') > lastSeenSchedTime);
+      const schedBadge = document.getElementById('badge-schedule-tab');
+      if (newSchedules.length > 0) {
+        schedBadge.textContent = newSchedules.length;
+        schedBadge.classList.remove('hidden');
+      } else {
+        schedBadge.classList.add('hidden');
+      }
+    }
+
+    window.markAllNoticesRead = () => {
+      localStorage.setItem('fire_seen_notice_time', new Date().toISOString());
+      updateNotificationBadges();
+    };
+
+    // 탭 전환 및 배지 읽음 처리
     window.switchTab = (tabName) => {
       ['emergency', 'schedule', 'members', 'dues', 'my'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
         document.getElementById(`nav-${t}`).classList.toggle('tab-active', t === tabName);
       });
+
+      // 탭 방문 시 해당 배지 읽음 처리
+      if (tabName === 'emergency') {
+        localStorage.setItem('fire_seen_emergency_time', new Date().toISOString());
+      } else if (tabName === 'schedule') {
+        localStorage.setItem('fire_seen_schedule_time', new Date().toISOString());
+      }
+      updateNotificationBadges();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     // =========================================================================
-    // 🚨 [비상 출동 및 상황 전파 로직]
+    // 📅 [일정 관리: 참여 / 대타 / 불참 완벽 분리 로직]
     // =========================================================================
+    window.setScheduleFilter = (filter) => {
+      scheduleFilter = filter;
+      ['upcoming', 'mine', 'past'].forEach(f => {
+        document.getElementById(`filter-${f}`).className = (f === filter)
+          ? "px-3 py-1.5 rounded-full bg-red-700 text-white font-bold"
+          : "px-3 py-1.5 rounded-full bg-white text-gray-600 border";
+      });
+      renderSchedules();
+    };
 
+    function renderSchedules() {
+      const container = document.getElementById('scheduleList');
+      const today = new Date().toISOString().split('T')[0];
+
+      const filtered = allSchedules.filter(s => {
+        const att = s.attendance || {};
+        const myInfo = att[currentUser.id];
+        const isMyDuty = myInfo && (myInfo.status === 'join' || myInfo.status === 'sub');
+
+        if (scheduleFilter === 'upcoming') return s.date >= today;
+        if (scheduleFilter === 'past') return s.date < today;
+        if (scheduleFilter === 'mine') return isMyDuty || (s.assigned || []).includes(currentUser.name);
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-gray-400">해당하는 일정이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const att = s.attendance || {};
+        // 이전 하위 호환성 (assigned 배열) 처리
+        const joinList = [];
+        const subList = [];
+        const absentList = [];
+
+        Object.values(att).forEach(item => {
+          if (item.status === 'join') joinList.push(item);
+          else if (item.status === 'sub') subList.push(item);
+          else if (item.status === 'absent') absentList.push(item);
+        });
+
+        // 과거 legacy assigned 데이터 보정
+        if (joinList.length === 0 && Array.isArray(s.assigned)) {
+          s.assigned.forEach(n => joinList.push({ name: n, rank: '대원', status: 'join' }));
+        }
+
+        const myResp = att[currentUser.id] || null;
+        const totalActive = joinList.length + subList.length;
+        const maxCount = s.maxCount || 2;
+        const isFull = totalActive >= maxCount;
+        const isPast = s.date < today;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 ${myResp && myResp.status !== 'absent' ? 'border-red-600' : 'border-gray-300'} space-y-3">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-xs font-bold ${isPast ? 'text-gray-400' : 'text-red-700'}">${s.date}</span>
+                <h3 class="font-bold text-base text-gray-900 mt-0.5">${s.title}</h3>
+                <p class="text-xs text-gray-500 mt-0.5">${s.note || ''}</p>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full font-bold ${isFull ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">
+                ${totalActive} / ${maxCount}명
+              </span>
+            </div>
+
+            <!-- 현황 분리 표시 (참여 / 대타 / 불참) -->
+            <div class="bg-gray-50 rounded-xl p-3 text-xs space-y-2 border border-gray-100">
+              <!-- 🟢 정규 참여 대원 -->
+              <div>
+                <span class="font-bold text-green-800 text-[11px]">🟢 참여 (${joinList.length}명):</span>
+                <div class="flex flex-wrap gap-1 mt-1">
+                  ${joinList.length > 0 ? joinList.map(m => `
+                    <span class="bg-white border border-green-300 text-green-900 px-2 py-0.5 rounded text-[11px] font-bold ${m.id === currentUser.id ? 'ring-1 ring-green-600' : ''}">
+                      ${m.name} ${m.rank ? `(${m.rank})` : ''}
+                    </span>`).join('') : '<span class="text-gray-400 text-[11px]">참여 대원 없음</span>'}
+                </div>
+              </div>
+
+              <!-- 🔄 대타 참여 대원 -->
+              <div>
+                <span class="font-bold text-amber-800 text-[11px]">🔄 대타 참여 (${subList.length}명):</span>
+                <div class="flex flex-wrap gap-1 mt-1">
+                  ${subList.length > 0 ? subList.map(m => `
+                    <span class="bg-amber-100 border border-amber-300 text-amber-900 px-2 py-0.5 rounded text-[11px] font-bold ${m.id === currentUser.id ? 'ring-1 ring-amber-600' : ''}">
+                      ${m.name} <span class="text-[10px] text-amber-700 font-normal">(${m.subFor ? `${m.subFor} 대타` : '대타'})</span>
+                    </span>`).join('') : '<span class="text-gray-400 text-[11px]">대타 없음</span>'}
+                </div>
+              </div>
+
+              <!-- ❌ 불참 대원 -->
+              <div>
+                <span class="font-bold text-gray-600 text-[11px]">❌ 불참 등록 (${absentList.length}명):</span>
+                <div class="flex flex-wrap gap-1 mt-1">
+                  ${absentList.length > 0 ? absentList.map(m => `
+                    <span class="bg-gray-200 text-gray-700 px-2 py-0.5 rounded text-[11px]">${m.name}</span>
+                  `).join('') : '<span class="text-gray-400 text-[11px]">불참자 없음</span>'}
+                </div>
+              </div>
+            </div>
+
+            <!-- 내 응답 제어 버튼 (참여 / 대타 / 불참) -->
+            <div class="pt-1 flex items-center justify-between">
+              <div class="text-[11px]">
+                ${myResp ? `
+                  <span class="font-bold ${myResp.status === 'join' ? 'text-green-700' : (myResp.status === 'sub' ? 'text-amber-700' : 'text-gray-500')}">
+                    내 상태: [${myResp.status === 'join' ? '참여중' : (myResp.status === 'sub' ? '대타참여' : '불참')}]
+                  </span>
+                ` : '<span class="text-gray-400">미응답 상태</span>'}
+              </div>
+
+              <div class="flex items-center space-x-1.5">
+                ${!isPast ? (
+                  myResp ? `
+                    <button onclick="cancelScheduleResponse('${s.id}')" class="text-xs px-2.5 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold">
+                      응답 취소
+                    </button>
+                  ` : `
+                    <button onclick="respondSchedule('${s.id}', 'join')" ${isFull ? 'disabled class="opacity-50 text-xs px-2.5 py-1.5 bg-gray-100 rounded-lg font-bold"' : 'class="text-xs px-2.5 py-1.5 bg-green-700 hover:bg-green-800 text-white rounded-lg font-bold"'}>
+                      참여
+                    </button>
+                    <button onclick="promptSubResponse('${s.id}')" class="text-xs px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold">
+                      대타
+                    </button>
+                    <button onclick="respondSchedule('${s.id}', 'absent')" class="text-xs px-2 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg font-bold">
+                      불참
+                    </button>
+                  `
+                ) : ''}
+                ${currentUser.isAdmin ? `<button onclick="deleteSchedule('${s.id}')" class="text-xs px-2 py-1.5 text-gray-400 hover:text-red-600">삭제</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 대타 신청 모달 프롬프트
+    window.promptSubResponse = (schedId) => {
+      const targetName = prompt("누구의 대타로 참석하시겠습니까?\n(예: 불참한 대원 이름 또는 공란):", "");
+      if (targetName === null) return;
+      respondSchedule(schedId, 'sub', targetName.trim());
+    };
+
+    // 일정 응답 저장 (Firestore)
+    window.respondSchedule = async (schedId, status, subFor = '') => {
+      const ref = doc(db, "schedules", schedId);
+      const updateObj = {};
+      updateObj[`attendance.${currentUser.id}`] = {
+        id: currentUser.id,
+        name: currentUser.name,
+        rank: currentUser.rank,
+        status: status,
+        subFor: subFor,
+        updatedAt: new Date().toISOString()
+      };
+      // legacy assigned 동기화 (참여/대타인 경우 이름 추가)
+      if (status === 'join' || status === 'sub') {
+        updateObj.assigned = arrayUnion(currentUser.name);
+      } else {
+        updateObj.assigned = arrayRemove(currentUser.name);
+      }
+      await updateDoc(ref, updateObj);
+    };
+
+    // 응답 취소
+    window.cancelScheduleResponse = async (schedId) => {
+      if (!confirm("근무 응답을 취소하시겠습니까?")) return;
+      const ref = doc(db, "schedules", schedId);
+      const updateObj = {};
+      updateObj[`attendance.${currentUser.id}`] = deleteField();
+      updateObj.assigned = arrayRemove(currentUser.name);
+      await updateDoc(ref, updateObj);
+    };
+
+    window.deleteSchedule = async (id) => {
+      if (confirm("이 일정을 삭제하시겠습니까?")) {
+        await deleteDoc(doc(db, "schedules", id));
+      }
+    };
+
+    // =========================================================================
+    // 📢 [공지사항 로직]
+    // =========================================================================
+    function renderNotices() {
+      const container = document.getElementById('noticeList');
+      if (allNotices.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-xl p-3.5 text-xs text-gray-400 text-center">등록된 공지사항이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = allNotices.slice(0, 3).map(n => {
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 ${n.isImportant ? 'border-red-600 bg-red-50/20' : 'border-gray-400'}">
+            <div class="flex items-start justify-between">
+              <div>
+                ${n.isImportant ? '<span class="inline-block text-[10px] font-black bg-red-600 text-white px-1.5 py-0.5 rounded mr-1">중요공지</span>' : ''}
+                <span class="text-xs text-gray-400">${new Date(n.createdAt).toLocaleDateString()}</span>
+                <h4 class="font-extrabold text-sm text-gray-900 mt-0.5">${n.title}</h4>
+              </div>
+              <div class="flex items-center space-x-1 shrink-0">
+                <button onclick="shareNoticeKakao('${n.id}')" class="text-[11px] bg-yellow-300 hover:bg-yellow-400 text-yellow-950 font-extrabold px-2 py-1 rounded-lg flex items-center gap-1 shadow-sm">
+                  <span>💬</span> 카톡공유
+                </button>
+                ${currentUser?.isAdmin ? `<button onclick="deleteNotice('${n.id}')" class="text-xs text-gray-400 hover:text-red-600 p-1">✕</button>` : ''}
+              </div>
+            </div>
+            <p class="text-xs text-gray-700 mt-2 whitespace-pre-wrap leading-relaxed">${n.content}</p>
+            <div class="mt-2.5 pt-2 border-t border-gray-100 flex justify-between text-[11px] text-gray-400">
+              <span>작성: ${n.author || '임원진'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.saveNotice = async (alsoShareKakao = false) => {
+      const title = document.getElementById('admNoticeTitle').value.trim();
+      const content = document.getElementById('admNoticeContent').value.trim();
+      const isImportant = document.getElementById('admNoticeImportant').checked;
+
+      if (!title || !content) {
+        alert("공지 제목과 내용을 모두 입력해주세요.");
+        return;
+      }
+
+      const noticeData = {
+        title, content, isImportant,
+        author: `${currentUser.name} (${currentUser.rank})`,
+        createdAt: new Date().toISOString()
+      };
+
+      const docRef = await addDoc(collection(db, "notices"), noticeData);
+
+      document.getElementById('admNoticeTitle').value = '';
+      document.getElementById('admNoticeContent').value = '';
+      document.getElementById('admNoticeImportant').checked = false;
+      closeAdminCenterModal();
+
+      if (alsoShareKakao) {
+        shareNoticeDirect({ id: docRef.id, ...noticeData });
+      } else {
+        alert("공지사항이 등록되었습니다!");
+      }
+    };
+
+    window.deleteNotice = async (noticeId) => {
+      if (confirm("이 공지사항을 삭제하시겠습니까?")) {
+        await deleteDoc(doc(db, "notices", noticeId));
+      }
+    };
+
+    window.shareNoticeKakao = (noticeId) => {
+      const notice = allNotices.find(n => n.id === noticeId);
+      if (notice) shareNoticeDirect(notice);
+    };
+
+    function shareNoticeDirect(notice) {
+      const shareText = `[서귀포남성직할대 공지]\n`
+        + `■ 제목: ${notice.title}\n`
+        + `■ 작성: ${notice.author}\n\n`
+        + `${notice.content}\n\n`
+        + `▶ 서귀포 남성직할대 앱에서 세부 일정을 확인하세요!`;
+
+      if (navigator.share) {
+        navigator.share({ title: `[공지] ${notice.title}`, text: shareText }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(shareText);
+        alert("공지 내용이 복사되었습니다!\n카카오톡 단톡방에 붙여넣기(Ctrl+V) 하세요.");
+      }
+    }
+
+    // =========================================================================
+    // 🎛️ [관리자 센터 저장 처리]
+    // =========================================================================
+    window.saveAdminEmergency = async () => {
+      const type = document.getElementById('admEmType').value;
+      const location = document.getElementById('admEmLocation').value.trim();
+      const assemblyPoint = document.getElementById('admEmAssemblyPoint').value.trim();
+      const assemblyTime = document.getElementById('admEmAssemblyTime').value.trim();
+      const dressCode = document.getElementById('admEmDressCode').value.trim();
+      const details = document.getElementById('admEmDetails').value.trim();
+
+      if (!location || !assemblyPoint || !assemblyTime) {
+        alert("사고 장소, 집결 장소, 집결 시간을 모두 입력해주세요.");
+        return;
+      }
+
+      await addDoc(collection(db, "emergencies"), {
+        type, location, assemblyPoint, assemblyTime, dressCode, details,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        createdBy: `${currentUser.name} (${currentUser.rank})`,
+        responses: {}
+      });
+
+      closeAdminCenterModal();
+      document.getElementById('admEmLocation').value = '';
+      document.getElementById('admEmDetails').value = '';
+      switchTab('emergency');
+      alert("🚨 비상 출동이 발령되었습니다!");
+    };
+
+    window.saveAdminSchedule = async () => {
+      const date = document.getElementById('admSchedDate').value;
+      const title = document.getElementById('admSchedTitle').value.trim();
+      const maxCount = Number(document.getElementById('admSchedMax').value) || 2;
+      const note = document.getElementById('admSchedNote').value.trim();
+
+      if (!date || !title) {
+        alert("날짜와 일정명을 입력해주세요.");
+        return;
+      }
+
+      await addDoc(collection(db, "schedules"), {
+        date, title, maxCount, note,
+        assigned: [],
+        attendance: {},
+        createdAt: new Date().toISOString()
+      });
+
+      closeAdminCenterModal();
+      document.getElementById('admSchedTitle').value = '';
+      switchTab('schedule');
+      alert("📅 새 일정이 등록되었습니다.");
+    };
+
+    window.saveAdminDues = async () => {
+      const bal = Number(document.getElementById('admDuesBalance').value) || 0;
+      const acc = document.getElementById('admDuesAccount').value.trim();
+      if (!acc) {
+        alert("회비 입금 계좌정보를 입력해주세요.");
+        return;
+      }
+      await setDoc(doc(db, "dues", "summary"), { totalBalance: bal, accountInfo: acc });
+      closeAdminCenterModal();
+      switchTab('dues');
+      alert("💰 회비 잔액 및 계좌정보가 저장되었습니다.");
+    };
+
+    // =========================================================================
+    // 🚨 [출동 관리 로직]
+    // =========================================================================
     function renderEmergencies() {
       const activeContainer = document.getElementById('activeEmergencyContainer');
       const pastContainer = document.getElementById('pastEmergencyList');
@@ -597,7 +1113,6 @@
       const activeList = allEmergencies.filter(e => e.status === 'active');
       const pastList = allEmergencies.filter(e => e.status === 'ended');
 
-      // 상단 배너 제어
       if (activeList.length > 0) {
         topBanner.classList.remove('hidden');
         topBannerTitle.textContent = `${activeList[0].type} (${activeList[0].location})`;
@@ -605,7 +1120,6 @@
         topBanner.classList.add('hidden');
       }
 
-      // 1. 진행 중인 출동 렌더링
       if (activeList.length === 0) {
         activeContainer.innerHTML = `
           <div class="bg-white rounded-2xl p-8 text-center shadow-sm">
@@ -618,14 +1132,12 @@
         activeContainer.innerHTML = activeList.map(em => {
           const responses = em.responses || {};
           const myResponse = responses[currentUser.id]?.status || null;
-
           const attending = Object.values(responses).filter(r => r.status === 'attending');
           const arrived = Object.values(responses).filter(r => r.status === 'arrived');
           const absent = Object.values(responses).filter(r => r.status === 'absent');
 
           return `
             <div class="bg-white rounded-2xl p-4 shadow-md border-2 border-red-500 space-y-3.5">
-              <!-- 헤더 -->
               <div class="flex items-start justify-between">
                 <div>
                   <span class="inline-block px-2.5 py-1 rounded-md text-xs font-black bg-red-700 text-white animate-pulse">
@@ -645,7 +1157,6 @@
                 </div>
               </div>
 
-              <!-- 출동 상세 정보 -->
               <div class="bg-red-50/70 p-3 rounded-xl space-y-1.5 text-xs text-gray-800 border border-red-100">
                 <div class="flex items-start justify-between">
                   <span class="font-bold text-red-900 w-20 shrink-0">📍 사고장소:</span>
@@ -668,14 +1179,9 @@
                   <span class="font-bold text-red-900 w-20 shrink-0">🦺 착용복장:</span>
                   <span class="text-gray-700">${em.dressCode || '기동복 / 방화복'}</span>
                 </div>
-                ${em.details ? `
-                  <div class="pt-1.5 mt-1 border-t border-red-200 text-gray-700 leading-relaxed">
-                    ${em.details.replace(/\n/g, '<br>')}
-                  </div>
-                ` : ''}
+                ${em.details ? `<div class="pt-1.5 mt-1 border-t border-red-200 text-gray-700 leading-relaxed">${em.details.replace(/\n/g, '<br>')}</div>` : ''}
               </div>
 
-              <!-- 내 출동 응답 버튼 (3버튼) -->
               <div>
                 <p class="text-xs font-bold text-gray-700 mb-1.5">나의 출동 응답:</p>
                 <div class="grid grid-cols-3 gap-2">
@@ -697,31 +1203,24 @@
                 </div>
               </div>
 
-              <!-- 실시간 대원 응답 현황 (현장 도착 / 출동 중 / 불참) -->
               <div class="pt-2 border-t space-y-2">
                 <div class="flex justify-between items-center text-xs">
                   <span class="font-bold text-gray-800">📊 실시간 소집 현황</span>
                   <span class="font-extrabold text-red-700">총 출동응답 ${arrived.length + attending.length}명</span>
                 </div>
-
                 <div class="space-y-1.5 text-xs">
-                  <!-- 현장 도착 명단 -->
                   <div class="bg-green-50 p-2 rounded-lg border border-green-200">
                     <span class="font-bold text-green-800">📍 현장 도착 (${arrived.length}명):</span>
                     <div class="flex flex-wrap gap-1 mt-1">
                       ${arrived.length > 0 ? arrived.map(r => `<span class="bg-white border border-green-300 text-green-900 px-1.5 py-0.5 rounded text-[11px] font-bold">${r.name} (${r.rank})</span>`).join('') : '<span class="text-gray-400 text-[11px]">도착 대원 없음</span>'}
                     </div>
                   </div>
-
-                  <!-- 이동 중 명단 -->
                   <div class="bg-amber-50 p-2 rounded-lg border border-amber-200">
                     <span class="font-bold text-amber-800">🚒 출동 이동 중 (${attending.length}명):</span>
                     <div class="flex flex-wrap gap-1 mt-1">
                       ${attending.length > 0 ? attending.map(r => `<span class="bg-white border border-amber-300 text-amber-900 px-1.5 py-0.5 rounded text-[11px] font-bold">${r.name} (${r.rank})</span>`).join('') : '<span class="text-gray-400 text-[11px]">출동 중인 대원 없음</span>'}
                     </div>
                   </div>
-
-                  <!-- 출동 불가 명단 -->
                   <div class="bg-gray-50 p-2 rounded-lg border border-gray-200">
                     <span class="font-bold text-gray-600">❌ 출동 불가 (${absent.length}명):</span>
                     <div class="flex flex-wrap gap-1 mt-1">
@@ -735,7 +1234,6 @@
         }).join('');
       }
 
-      // 2. 지난 출동 이력 렌더링
       if (pastList.length === 0) {
         pastContainer.innerHTML = `<p class="text-xs text-gray-400">종료된 출동 내역이 없습니다.</p>`;
       } else {
@@ -755,45 +1253,6 @@
       }
     }
 
-    // 출동 모달 제어
-    window.openEmergencyModal = () => document.getElementById('emergencyModal').classList.remove('hidden');
-    window.closeEmergencyModal = () => document.getElementById('emergencyModal').classList.add('hidden');
-
-    // 비상출동 신규 발령 (관리자)
-    window.saveNewEmergency = async () => {
-      const type = document.getElementById('emType').value;
-      const location = document.getElementById('emLocation').value.trim();
-      const assemblyPoint = document.getElementById('emAssemblyPoint').value.trim();
-      const assemblyTime = document.getElementById('emAssemblyTime').value.trim();
-      const dressCode = document.getElementById('emDressCode').value.trim();
-      const details = document.getElementById('emDetails').value.trim();
-
-      if (!location || !assemblyPoint || !assemblyTime) {
-        alert("사고 장소, 집결 장소, 집결 시간을 모두 입력해주세요.");
-        return;
-      }
-
-      const newEmergency = {
-        type,
-        location,
-        assemblyPoint,
-        assemblyTime,
-        dressCode,
-        details,
-        status: 'active',
-        createdAt: new Date().toISOString(),
-        createdBy: `${currentUser.name} (${currentUser.rank})`,
-        responses: {}
-      };
-
-      await addDoc(collection(db, "emergencies"), newEmergency);
-      closeEmergencyModal();
-      document.getElementById('emLocation').value = '';
-      document.getElementById('emDetails').value = '';
-      alert("🚨 비상 출동이 발령되었습니다! 단톡방 복사 기능을 통해 대원들에게 전파하세요.");
-    };
-
-    // 출동 상태 응답
     window.respondEmergency = async (emergencyId, status) => {
       const ref = doc(db, "emergencies", emergencyId);
       const updateData = {};
@@ -805,9 +1264,9 @@
         updatedAt: new Date().toISOString()
       };
       await updateDoc(ref, updateData);
+      updateNotificationBadges();
     };
 
-    // 상황 종료 (관리자)
     window.endEmergency = async (emergencyId) => {
       if (!confirm("이 출동 상황을 '종료' 처리하시겠습니까?")) return;
       await updateDoc(doc(db, "emergencies", emergencyId), {
@@ -816,11 +1275,9 @@
       });
     };
 
-    // 단톡방용 표준 공지 문구 복사
     window.copyEmergencyText = (emergencyId) => {
       const em = allEmergencies.find(e => e.id === emergencyId);
       if (!em) return;
-
       const text = `[서귀포남성직할대 비상소집 발령]\n`
         + `■ 유형: ${em.type}\n`
         + `■ 사고위치: ${em.location}\n`
@@ -829,126 +1286,27 @@
         + `■ 착용복장: ${em.dressCode}\n`
         + (em.details ? `■ 전달사항: ${em.details}\n` : '')
         + `\n▶ 의소대 앱에서 즉시 [출동가능 / 현장도착] 여부를 응답해주세요!`;
-
       navigator.clipboard.writeText(text);
-      alert("카카오톡 단톡방 전파용 문구가 복사되었습니다!\n단톡방에 붙여넣기(Ctrl+V) 하세요.");
+      alert("카카오톡 단톡방 전파용 문구가 복사되었습니다!");
     };
 
-    // 지도 길안내 연동 (카카오맵 / 네이버 지도 검색)
     window.openMapApp = (locationStr) => {
-      const encoded = encodeURIComponent(locationStr);
-      window.open(`https://map.kakao.com/link/search/${encoded}`, '_blank');
+      window.open(`https://map.kakao.com/link/search/${encodeURIComponent(locationStr)}`, '_blank');
     };
 
     // =========================================================================
-    // 📅 [일정 및 근무 모집 로직]
-    // =========================================================================
-    window.setScheduleFilter = (filter) => {
-      scheduleFilter = filter;
-      ['upcoming', 'mine', 'past'].forEach(f => {
-        document.getElementById(`filter-${f}`).className = (f === filter)
-          ? "px-3 py-1.5 rounded-full bg-red-700 text-white font-bold"
-          : "px-3 py-1.5 rounded-full bg-white text-gray-600 border";
-      });
-      renderSchedules();
-    };
-
-    function renderSchedules() {
-      const container = document.getElementById('scheduleList');
-      const today = new Date().toISOString().split('T')[0];
-
-      const filtered = allSchedules.filter(s => {
-        if (scheduleFilter === 'upcoming') return s.date >= today;
-        if (scheduleFilter === 'past') return s.date < today;
-        if (scheduleFilter === 'mine') return (s.assigned || []).includes(currentUser.name);
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-gray-400">해당하는 일정이 없습니다.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(s => {
-        const assigned = s.assigned || [];
-        const isJoined = assigned.includes(currentUser.name);
-        const isPast = s.date < today;
-        const isFull = assigned.length >= (s.maxCount || 2);
-
-        return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 ${isJoined ? 'border-red-600' : 'border-gray-300'}">
-            <div class="flex justify-between items-start">
-              <div>
-                <span class="text-xs font-bold ${isPast ? 'text-gray-400' : 'text-red-700'}">${s.date}</span>
-                <h3 class="font-bold text-base text-gray-900 mt-0.5">${s.title}</h3>
-                <p class="text-xs text-gray-500 mt-0.5">${s.note || ''}</p>
-              </div>
-              <span class="text-xs px-2.5 py-1 rounded-full font-bold ${isFull ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">
-                ${assigned.length} / ${s.maxCount || 2}명
-              </span>
-            </div>
-            <div class="mt-3 pt-3 border-t flex items-center justify-between">
-              <div class="flex flex-wrap gap-1.5">
-                ${assigned.length > 0
-                  ? assigned.map(name => `<span class="text-xs px-2 py-1 rounded-md ${name === currentUser.name ? 'bg-red-100 text-red-800 font-bold' : 'bg-gray-100 text-gray-700'}">${name}</span>`).join('')
-                  : `<span class="text-xs text-gray-400">배정된 대원 없음</span>`}
-              </div>
-              <div class="flex items-center space-x-1.5">
-                ${!isPast ? (
-                  isJoined
-                    ? `<button onclick="toggleJoinSchedule('${s.id}', false)" class="text-xs px-3 py-1.5 rounded-lg bg-gray-200 text-gray-700 font-bold">참여취소(대타)</button>`
-                    : (!isFull ? `<button onclick="toggleJoinSchedule('${s.id}', true)" class="text-xs px-3 py-1.5 rounded-lg bg-red-700 text-white font-bold">참여신청</button>` : '')
-                ) : ''}
-                ${currentUser.isAdmin ? `<button onclick="deleteSchedule('${s.id}')" class="text-xs px-2 py-1.5 text-gray-400 hover:text-red-600">삭제</button>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.toggleJoinSchedule = async (schedId, join) => {
-      const ref = doc(db, "schedules", schedId);
-      if (join) {
-        await updateDoc(ref, { assigned: arrayUnion(currentUser.name) });
-      } else {
-        if (!confirm("근무/행사 참여를 취소하시겠습니까?")) return;
-        await updateDoc(ref, { assigned: arrayRemove(currentUser.name) });
-      }
-    };
-
-    window.openScheduleModal = () => document.getElementById('scheduleModal').classList.remove('hidden');
-    window.closeScheduleModal = () => document.getElementById('scheduleModal').classList.add('hidden');
-
-    window.saveNewSchedule = async () => {
-      const date = document.getElementById('schedDate').value;
-      const title = document.getElementById('schedTitle').value.trim();
-      const maxCount = Number(document.getElementById('schedMax').value) || 2;
-      const note = document.getElementById('schedNote').value.trim();
-
-      if (!date || !title) { alert("날짜와 일정명을 입력해주세요."); return; }
-
-      await addDoc(collection(db, "schedules"), {
-        date, title, maxCount, note, assigned: []
-      });
-      closeScheduleModal();
-      document.getElementById('schedTitle').value = '';
-    };
-
-    window.deleteSchedule = async (id) => {
-      if (confirm("이 일정을 삭제하시겠습니까?")) {
-        await deleteDoc(doc(db, "schedules", id));
-      }
-    };
-
-    // =========================================================================
-    // 🚒 [대원 명부 및 회비 관리 로직]
+    // 🚒 [대원 명부 및 회비 관리]
     // =========================================================================
     function renderMembers() {
       document.getElementById('memberCount').textContent = allMembers.length;
       const container = document.getElementById('memberList');
       container.innerHTML = allMembers.map(m => {
-        const count = allSchedules.filter(s => (s.assigned || []).includes(m.name)).length;
+        const count = allSchedules.filter(s => {
+          const att = s.attendance || {};
+          const info = att[m.id];
+          return (info && (info.status === 'join' || info.status === 'sub')) || (s.assigned || []).includes(m.name);
+        }).length;
+
         return `
           <div class="bg-white rounded-xl p-3.5 shadow-sm flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -971,7 +1329,6 @@
       const month = document.getElementById('duesMonthPicker').value;
       const paidIds = monthlyPaidMap[month] || [];
       const grid = document.getElementById('duesMemberGrid');
-
       grid.innerHTML = allMembers.map(m => {
         const isPaid = paidIds.includes(m.id);
         return `
@@ -998,18 +1355,6 @@
       }, { merge: true });
     };
 
-    window.editDuesSummary = async () => {
-      const newBal = prompt("현재 총 회비 잔액(숫자만)을 입력하세요:", duesSummary.totalBalance);
-      if (newBal === null) return;
-      const newAcc = prompt("회비 입금 계좌번호 및 예금주를 입력하세요:", duesSummary.accountInfo);
-      if (newAcc === null) return;
-
-      await setDoc(doc(db, "dues", "summary"), {
-        totalBalance: Number(newBal.replace(/[^0-9-]/g, '')),
-        accountInfo: newAcc
-      });
-    };
-
     window.copyAccount = () => {
       navigator.clipboard.writeText(duesSummary.accountInfo);
       alert("회비 계좌정보가 복사되었습니다:\n" + duesSummary.accountInfo);
@@ -1017,11 +1362,15 @@
 
     function updateMyStats() {
       if (!currentUser) return;
-      // 근무 참여
-      const myCount = allSchedules.filter(s => (s.assigned || []).includes(currentUser.name)).length;
+      // 근무(참여+대타) 카운트
+      const myCount = allSchedules.filter(s => {
+        const att = s.attendance || {};
+        const info = att[currentUser.id];
+        return (info && (info.status === 'join' || info.status === 'sub')) || (s.assigned || []).includes(currentUser.name);
+      }).length;
       document.getElementById('myActivityCount').textContent = myCount;
 
-      // 비상출동 응답 횟수
+      // 비상출동 응답 카운트
       let emCount = 0;
       allEmergencies.forEach(e => {
         const r = (e.responses || {})[currentUser.id];
@@ -1029,7 +1378,7 @@
       });
       document.getElementById('myEmergencyCount').textContent = emCount;
 
-      // 이번달 회비
+      // 이번 달 회비
       const now = new Date();
       const yyyyMm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const isPaidThisMonth = (monthlyPaidMap[yyyyMm] || []).includes(currentUser.id);
@@ -1040,5 +1389,3 @@
   </script>
 </body>
 </html>
-
-다음으로 추가하고 싶은 기능(예: **출동 수당/시간 자동 계산기**, **활동 사진 갤러리**, **회비 상세 입출금 장부**)이 있으시면 편하게 말씀해주세요!
