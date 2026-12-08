@@ -168,7 +168,6 @@
           처음 접속 시 위 4자리 번호를 입력하세요
         </div>
       </div>
-
       <button onclick="Auth.startFromLanding()" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:bg-red-700 text-white font-black text-sm shadow-xl shadow-red-900/50 flex items-center justify-center space-x-2 transition active:scale-95">
         <i class="fa-solid fa-user-shield"></i>
         <span>대원 인증 및 시작하기</span>
@@ -368,7 +367,6 @@
             <span>엑셀 다운로드 (CSV)</span>
           </button>
         </div>
-
         <div class="flex items-baseline space-x-1">
           <span class="text-2xl font-black text-amber-400" id="totalDuesBalance">₩ 0</span>
           <span class="text-xs text-slate-400 font-semibold">원</span>
@@ -384,7 +382,6 @@
           </div>
         </div>
       </div>
-
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-extrabold text-sm text-white flex items-center">
@@ -449,7 +446,7 @@
     </button>
   </nav>
 
-  <!-- ================= 모달 1: 대원 인증 ================= -->
+  <!-- ================= 모달 1: 대원 실명 인증 ================= -->
   <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -475,7 +472,7 @@
         </div>
       </div>
       <div class="pt-2">
-        <button onclick="Auth.submitAuth()" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition">
+        <button onclick="Auth.submitAuth()" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition active:scale-95">
           대원 인증 및 로그인
         </button>
       </div>
@@ -521,7 +518,6 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-
       <div class="space-y-3">
         <input type="hidden" id="detailMemberId">
         <div>
@@ -551,13 +547,11 @@
                  class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-orange-500 disabled:bg-slate-800/60 disabled:text-slate-400">
         </div>
       </div>
-
       <!-- 원클릭 다이얼 전화걸기 -->
       <a id="detailDirectCallBtn" href="tel:" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition">
         <i class="fa-solid fa-phone text-xs"></i>
         <span>이 대원에게 바로 전화걸기</span>
       </a>
-
       <!-- 저장/닫기 버튼 -->
       <div class="pt-1 flex space-x-2">
         <button id="detailSaveBtn" onclick="MembersApp.saveMemberDetail()" class="flex-1 bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg active:scale-95 transition">
@@ -617,10 +611,9 @@
     </div>
   </div>
 
-    <!-- ================= 모달: 관리자 일정 등록 (정렬 및 태그 오류 완전 수정) ================= -->
+  <!-- ================= 모달 5: 관리자 일정 등록 ================= -->
   <div id="modalScheduleEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
-      
       <!-- 모달 상단 헤더 -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="font-extrabold text-white text-base flex items-center">
@@ -630,16 +623,13 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-
       <!-- 입력 폼 -->
       <form onsubmit="Admin.saveSchedule(event)" class="space-y-3 text-xs">
-        <!-- 훈련 명칭 -->
         <div>
           <label class="block text-slate-300 font-bold mb-1">훈련/일정 명칭</label>
           <input type="text" id="schInputTitle" placeholder="예: 소방 야간 기동순찰 및 예방점검" required 
                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:border-blue-500 focus:outline-none">
         </div>
-
         <!-- 날짜 및 시간 5:5 완벽 균등 분할 -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="min-w-0">
@@ -653,21 +643,16 @@
                    class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl px-2 text-white font-bold text-xs text-center focus:border-blue-500 focus:outline-none">
           </div>
         </div>
-
-        <!-- 장소 -->
         <div>
           <label class="block text-slate-300 font-bold mb-1">장소</label>
           <input type="text" id="schInputLocation" placeholder="예: 서귀포소방서 직할대 청사" required 
                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:border-blue-500 focus:outline-none">
         </div>
-
-        <!-- 상세 내용 -->
         <div>
           <label class="block text-slate-300 font-bold mb-1">상세 내용 및 비고</label>
           <textarea id="schInputDesc" rows="3" placeholder="준비물 및 세부 활동 지침을 입력하세요." 
                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-white font-normal focus:border-blue-500 focus:outline-none resize-none"></textarea>
         </div>
-
         <!-- 하단 취소 / 등록 버튼 -->
         <div class="flex items-center space-x-2 pt-2">
           <button type="button" onclick="Admin.closeScheduleModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
@@ -678,7 +663,6 @@
           </button>
         </div>
       </form>
-
     </div>
   </div>
 
@@ -720,7 +704,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.log('SW 등록 에러:', err);
+          console.log('SW 등록 알림:', err);
         });
       });
     }
@@ -928,7 +912,6 @@
         const btnMember = document.getElementById('btnAdminAddMember');
         const resetSection = document.getElementById('adminDataResetSection');
         const exportBtn = document.getElementById('adminExportDuesBtn');
-
         if (isAdminMode) {
           toggleBtn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-400');
           toggleBtn.classList.remove('bg-slate-800', 'text-slate-300');
@@ -937,7 +920,7 @@
           if (btnSchedule) btnSchedule.classList.remove('hidden');
           if (btnMember) btnMember.classList.remove('hidden');
           if (resetSection) resetSection.classList.remove('hidden');
-          if (exportBtn) exportBtn.classList.remove('hidden'); // 관리자일 때 엑셀 다운로드 표시
+          if (exportBtn) exportBtn.classList.remove('hidden');
         } else {
           toggleBtn.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-400');
           toggleBtn.classList.add('bg-slate-800', 'text-slate-300');
@@ -946,7 +929,7 @@
           if (btnSchedule) btnSchedule.classList.add('hidden');
           if (btnMember) btnMember.classList.add('hidden');
           if (resetSection) resetSection.classList.add('hidden');
-          if (exportBtn) exportBtn.classList.add('hidden');    // 일반 대원일 땐 숨김
+          if (exportBtn) exportBtn.classList.add('hidden');
         }
       },
       renderAll() {
@@ -965,7 +948,6 @@
         const cancelBtn = document.getElementById('btnCancelDispatch');
         const rosterCard = document.getElementById('situationRosterCard');
         const standbyCard = document.getElementById('standbyStatusCard');
-
         if (emg && emg.active) {
           if (banner) banner.classList.remove('hidden');
           if (cancelBtn) cancelBtn.classList.remove('hidden');
@@ -1125,9 +1107,7 @@
       }
     };
 
-        // =========================================================================
-    // 2. 일정 및 출결 모듈 (관리자 일정 삭제 기능 추가 완료)
-    // =========================================================================
+    // 2. 일정 및 출결 모듈
     window.ScheduleApp = {
       render() {
         const container = document.getElementById('scheduleListContainer');
@@ -1198,7 +1178,6 @@
         sch.attendees[currentUser.id] = { type };
         syncState();
       },
-      // 관리자 전용: 일정 삭제 함수
       deleteSchedule(scheduleId) {
         if (!isAdminMode) return;
         const sch = appState.schedules.find(s => s.id === scheduleId);
@@ -1208,20 +1187,6 @@
           syncState();
           alert("일정이 삭제되었습니다.");
         }
-      }
-    };
-      },
-      submitAttendance(scheduleId, type) {
-        if (!currentUser) {
-          alert("출결 등록은 '대원인증(로그인)' 후 가능합니다.");
-          Auth.openAuthModal();
-          return;
-        }
-        const sch = appState.schedules.find(s => s.id === scheduleId);
-        if (!sch) return;
-        if (!sch.attendees) sch.attendees = {};
-        sch.attendees[currentUser.id] = { type };
-        syncState();
       }
     };
 
@@ -1330,7 +1295,6 @@
                 `}
               </div>
             </div>
-
             <div class="flex items-center space-x-1" onclick="event.stopPropagation()">
               <a href="tel:${m.phone}" class="w-9 h-9 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition active:scale-95">
                 <i class="fa-solid fa-phone text-xs"></i>
@@ -1339,30 +1303,24 @@
           </div>
         `).join('');
       },
-
       openMemberDetail(memberId) {
         const member = appState.members.find(m => m.id === memberId);
         if (!member) return;
-
-        // 수정 권한: 본인 또는 관리자만 수정 가능 (다른 대원은 보기만 가능)
         const isSelf = currentUser && (currentUser.id === member.id || currentUser.phone.replace(/[^0-9]/g, '') === member.phone.replace(/[^0-9]/g, ''));
         const canEdit = isAdminMode || isSelf;
-
         document.getElementById('detailMemberId').value = member.id;
         document.getElementById('detailMemName').value = member.name;
         document.getElementById('detailMemRole').value = member.rank || '대원';
         document.getElementById('detailMemPhone').value = member.phone || '';
         document.getElementById('detailMemAddress').value = member.address || '';
         document.getElementById('detailDirectCallBtn').href = `tel:${member.phone}`;
-
-        // 입력 폼 제어
+        
         document.getElementById('detailMemRole').disabled = !canEdit;
         document.getElementById('detailMemPhone').disabled = !canEdit;
         document.getElementById('detailMemAddress').disabled = !canEdit;
-
+        
         const badge = document.getElementById('detailEditBadge');
         const saveBtn = document.getElementById('detailSaveBtn');
-
         if (canEdit) {
           badge.innerText = isSelf ? "내 정보 수정 가능" : "관리자 권한 수정 가능";
           badge.className = "text-[10px] text-orange-400 font-bold";
@@ -1372,36 +1330,29 @@
           badge.className = "text-[10px] text-slate-400";
           saveBtn.classList.add('hidden');
         }
-
         const modal = document.getElementById('memberDetailModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       },
-
       closeMemberDetail() {
         const modal = document.getElementById('memberDetailModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       },
-
       saveMemberDetail() {
         const id = document.getElementById('detailMemberId').value;
         const member = appState.members.find(m => m.id === id);
         if (!member) return;
-
         const rank = document.getElementById('detailMemRole').value;
         const phone = document.getElementById('detailMemPhone').value.trim();
         const address = document.getElementById('detailMemAddress').value.trim();
-
         if (phone.length < 8) {
           alert("올바른 연락처를 입력해주세요.");
           return;
         }
-
         member.rank = rank;
         member.phone = phone;
         member.address = address;
-
         if (currentUser && currentUser.id === member.id) {
           currentUser.rank = rank;
           currentUser.phone = phone;
@@ -1409,7 +1360,6 @@
           localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
           App.updateUserUI();
         }
-
         syncState();
         this.closeMemberDetail();
         alert("대원 정보가 성공적으로 업데이트되었습니다.");
@@ -1421,6 +1371,7 @@
       openAuthModal() {
         document.getElementById('modalAuth').classList.remove('hidden');
         document.getElementById('modalAuth').classList.add('flex');
+        setTimeout(() => document.getElementById('authInputName')?.focus(), 100);
       },
       closeAuthModal() {
         document.getElementById('modalAuth').classList.add('hidden');
@@ -1447,12 +1398,10 @@
           alert("의용소방대 가입코드가 올바르지 않습니다. (1190)");
           return;
         }
-
         let member = appState.members.find(m => {
           const mClean = (m.phone || '').replace(/[^0-9]/g, '');
           return m.name.trim() === name && mClean.endsWith(p4);
         });
-
         if (!member) {
           let fullPhone = cleanPhone.length === 11
             ? `${cleanPhone.slice(0,3)}-${cleanPhone.slice(3,7)}-${cleanPhone.slice(7)}`
@@ -1468,7 +1417,6 @@
           };
           appState.members.push(member);
         }
-
         currentUser = member;
         localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
         syncState();
@@ -1499,6 +1447,7 @@
           document.getElementById('inputAdminPin').value = '';
           document.getElementById('modalAdminPin').classList.remove('hidden');
           document.getElementById('modalAdminPin').classList.add('flex');
+          setTimeout(() => document.getElementById('inputAdminPin')?.focus(), 100);
         }
       },
       closePinModal() {
@@ -1540,7 +1489,6 @@
         const rank = document.getElementById('editMemberRank').value;
         const phone = document.getElementById('editMemberPhone').value.trim();
         const address = document.getElementById('editMemberAddress').value.trim();
-
         if (id) {
           const m = appState.members.find(x => x.id === id);
           if (m) {
@@ -1652,12 +1600,10 @@
           alert("필수 항목을 모두 입력해주세요.");
           return;
         }
-
         const days = ['일', '월', '화', '수', '목', '금', '토'];
         const dObj = new Date(dateVal);
         const dayOfWeek = days[dObj.getDay()];
         const formattedDate = `${dateVal} (${dayOfWeek}) ${timeVal}`;
-
         appState.schedules.unshift({
           id: 's_' + Date.now(),
           title,
@@ -1666,16 +1612,25 @@
           desc: desc || "의용소방대 정기 훈련 및 활동",
           attendees: {}
         });
-
         this.closeScheduleModal();
         syncState();
         alert("✅ 새로운 일정이 등록되었습니다.");
       }
     };
 
-    // 앱 시작
+    // 엔터(Enter) 키로 인증 및 PIN 입력 지원
     document.addEventListener("DOMContentLoaded", () => {
       App.init();
+
+      ['authInputName', 'authInputPhone4', 'authInputCode'].forEach(id => {
+        document.getElementById(id)?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') Auth.submitAuth();
+        });
+      });
+
+      document.getElementById('inputAdminPin')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') Admin.verifyPin();
+      });
     });
   </script>
 </body>
