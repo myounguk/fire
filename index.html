@@ -1275,14 +1275,23 @@
                   <h4 class="text-sm font-extrabold text-white mt-1">${sch.title}</h4>
                 </div>
                 <div class="text-right flex items-center space-x-2">
-                  <span class="text-[11px] font-bold text-amber-400">${sch.date}</span>
-                  ${isAdminMode ? `
-                    <button onclick="ScheduleApp.deleteSchedule('${sch.id}')" title="일정 삭제" class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95 shadow">
-                      <i class="fa-solid fa-trash-can text-[10px]"></i>
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
+  <span class="text-[11px] font-bold text-amber-400">${sch.date}</span>
+  ${isAdminMode ? `
+    <button type="button"
+            onclick="event.stopPropagation(); ScheduleApp.shareSchedule('${sch.id}')"
+            title="카카오톡 등으로 일정 공유"
+            aria-label="일정 공유"
+            class="w-6 h-6 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-800 text-amber-400 flex items-center justify-center transition active:scale-95 shadow">
+      <i class="fa-solid fa-share-nodes text-[10px]"></i>
+    </button>
+    <button type="button"
+            onclick="event.stopPropagation(); ScheduleApp.deleteSchedule('${sch.id}')"
+            title="일정 삭제"
+            class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95 shadow">
+      <i class="fa-solid fa-trash-can text-[10px]"></i>
+    </button>
+  ` : ''}
+</div>
 
               <div class="text-slate-400 text-[11px] space-y-1 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/60">
                 <div class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot w-3.5 text-slate-500 text-center"></i><span>장소: ${sch.location}</span></div>
@@ -1397,6 +1406,67 @@
         };
         syncState();
       },
+
+async shareSchedule(scheduleId) {
+  if (!isAdminMode) return;
+
+  const sch = (appState.schedules || []).find(item => item.id === scheduleId);
+  if (!sch) {
+    alert("공유할 일정을 찾을 수 없습니다.");
+    return;
+  }
+
+  const title = "서귀포 남성직할대 일정 안내";
+  const text = [
+    `일정: ${sch.title}`,
+    `일시: ${sch.date}`,
+    `장소: ${sch.location}`,
+    `내용: ${sch.desc || '세부 내용 없음'}`
+  ].join('\n');
+  const url = window.location.href;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `${title} - ${sch.title}`,
+        text,
+        url
+      });
+      return;
+    } catch (err) {
+      // 사용자가 공유 메뉴를 닫은 경우에는 아무 작업도 하지 않습니다.
+      if (err.name === 'AbortError') return;
+      console.warn("일정 공유 실패:", err);
+    }
+  }
+
+  // 공유 메뉴를 지원하지 않는 브라우저에서는 내용과 링크를 복사합니다.
+  const copyText = `${title}\n${text}\n\n앱에서 확인하기:\n${url}`;
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(copyText);
+    } else {
+      const textarea = document.createElement('textarea');
+      textarea.value = copyText;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      const copied = document.execCommand('copy');
+      textarea.remove();
+
+      if (!copied) throw new Error('복사에 실패했습니다.');
+    }
+
+    alert("일정 내용과 링크를 복사했습니다. 카카오톡 대화창에 붙여넣어 공유해주세요.");
+  } catch (err) {
+    console.error("일정 복사 실패:", err);
+    alert("공유에 실패했습니다. HTTPS 주소로 접속한 뒤 다시 시도해주세요.");
+  }
+},
 
       deleteSchedule(scheduleId) {
         if (!isAdminMode) return;
