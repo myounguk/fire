@@ -16,6 +16,10 @@
   <meta property="og:image" content="./logo.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:image" content="./logo.png">
+      <!-- 안드로이드 PWA 설치 연동 메타 태그 -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
   <!-- Tailwind CSS & FontAwesome -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -115,6 +119,21 @@
         <i class="fa-solid fa-lock text-xs"></i>
       </button>
     </div>
+      <!-- 안드로이드 전용 정식 앱 설치 배너 -->
+  <div id="pwaInstallBanner" class="hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-4 py-2.5 shadow-xl flex items-center justify-between">
+    <div class="flex items-center space-x-2.5">
+      <i class="fa-solid fa-mobile-screen-button text-base"></i>
+      <span class="text-xs sm:text-sm font-bold">홈 화면에 전용 앱으로 설치하기</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <button id="pwaInstallBtn" class="bg-white text-orange-600 font-extrabold text-xs px-3 py-1.5 rounded-lg shadow active:scale-95 transition">
+        앱 설치
+      </button>
+      <button id="pwaCloseBtn" class="text-white/80 hover:text-white text-xs p-1">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+  </div>
   </header>
 
   <!-- 헤더 고정 높이만큼 본문을 밀어주는 완충 영역 (아이폰 노치 높이 자동 가산) -->
@@ -588,6 +607,41 @@
 
   <!-- ================= JAVASCRIPT & FIREBASE CONFIG MODULE ================= -->
   <script type="module">
+      // ===== 안드로이드 앱 설치(WebAPK) 프롬프트 및 서비스워커 등록 =====
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      // 설치 가능한 안드로이드 기기로 접속 시 상단 배너 표시
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.classList.remove('hidden');
+    });
+
+    document.getElementById('pwaInstallBtn')?.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choiceResult = await deferredInstallPrompt.userChoice;
+        if (choiceResult.outcome === 'accepted') {
+          console.log('대원이 앱 설치를 승인했습니다.');
+        }
+        deferredInstallPrompt = null;
+        document.getElementById('pwaInstallBanner')?.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('pwaCloseBtn')?.addEventListener('click', () => {
+      document.getElementById('pwaInstallBanner')?.classList.add('hidden');
+    });
+
+    // 서비스 워커 등록
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.log('SW 등록 에러(HTTPS 환경 필요):', err);
+        });
+      });
+    }
+    // =================================================================
     // 숫자만 입력해도 010-XXXX-XXXX 형태로 자동 하이픈 생성
     window.formatPhoneNumber = function(input) {
       const clean = input.value.replace(/[^0-9]/g, '').slice(0, 11);
