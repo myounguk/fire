@@ -1147,11 +1147,28 @@
           <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
             <div class="flex items-center justify-between mb-1">
               <span class="font-extrabold text-white text-xs">${n.title}</span>
-              <span class="text-[10px] text-slate-500">${n.date}</span>
+              <div class="flex items-center space-x-2 shrink-0">
+                <span class="text-[10px] text-slate-500">${n.date}</span>
+                ${isAdminMode ? `
+                  <button onclick="EmergencyApp.deleteNotice('${n.id}')" title="공지 삭제" class="w-5 h-5 rounded-md bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95">
+                    <i class="fa-solid fa-trash-can text-[9px]"></i>
+                  </button>
+                ` : ''}
+              </div>
             </div>
             <p class="text-slate-300 text-[11px] whitespace-pre-line leading-relaxed">${n.content}</p>
           </div>
         `).join('');
+      },
+      deleteNotice(noticeId) {
+        if (!isAdminMode) return;
+        const n = (appState.notices || []).find(item => item.id === noticeId);
+        const title = n ? `[${n.title}]` : "해당";
+        if (confirm(`${title} 공지사항을 정말 삭제하시겠습니까?`)) {
+          appState.notices = (appState.notices || []).filter(item => item.id !== noticeId);
+          syncState();
+          alert("공지사항이 삭제되었습니다.");
+        }
       },
       respond(statusType) {
         if (!currentUser) {
