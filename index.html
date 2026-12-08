@@ -1113,6 +1113,194 @@
     };
 
     window.ScheduleApp = {
+      expandedSchedules: new Set(), // 열려있는 일정 ID 저장
+
+      // [추가] 참여 대원 명단 펼침/접힘 토글
+      toggleAttendees(schId) {
+        if (this.expandedSchedules.has(schId)) {
+          this.expandedSchedules.delete(schId);
+        } else {
+          this.expandedSchedules.add(schId);
+        }
+            function renderSchedules() {
+      const container = document.getElementById('scheduleContainer');
+      if (!AppState.schedules || AppState.schedules.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center">
+            <i class="fa-solid fa-calendar-xmark text-3xl text-slate-600 mb-2"></i>
+            <p class="text-xs text-slate-400">등록된 훈련 및 활동 일정이 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = AppState.schedules.map(sch => {
+        const attendees = sch.attendees || {};
+        
+        const attendList = [];
+        const subList = [];
+        const absentList = [];
+
+        Object.entries(attendees).forEach(([uid, att]) => {
+          const name = att.name || '대원';
+          const rank = att.rank ? `(${att.rank})` : '';
+          
+          if (att.status === 'attend') {
+            attendList.push({ name, full: `${name} ${rank}`.trim() });
+          } else if (att.status === 'sub') {
+            const subTarget = att.subFor ? ` ➔ ${att.subFor} 대타` : ' (대타)';
+            subList.push({ name, full: `${name}${subTarget}` });
+          } else if (att.status === 'absent') {
+            absentList.push({ name, full: `${name} ${rank}`.trim() });
+          }
+        });
+
+        const myStatus = CurrentUser ? attendees[CurrentUser.id]?.status : null;
+        const isExpanded = ScheduleApp.expandedSchedules.has(sch.id);
+
+        // 요일 계산
+        const dateObj = new Date(sch.date);
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        const dayName = isNaN(dateObj.getDay()) ? '' : `(${days[dateObj.getDay()]})`;
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-950 text-blue-400 border border-blue-500/30">훈련/활동</span>
+                <h3 class="text-base font-black text-white mt-1">${sch.title}</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-amber-400">${sch.date} ${dayName} ${sch.time}</span>
+                ${IsAdmin ? `
+                  <button onclick="ScheduleApp.deleteSchedule(${sch.id})" class="text-slate-500 hover:text-red-400 text-xs p-1">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="bg-slate-950/80 rounded-2xl p-3 border border-slate-800/80 text-xs space-y-1.5">
+              <div class="flex items-center gap-2 text-slate-300">
+                <i class="fa-solid fa-location-dot text-slate-500 w-3 text-center"></i>
+                <span class="font-medium">${sch.location}</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-300">
+                <i class="fa-solid fa-circle-info text-slate-500 w-3 text-center"></i>
+                <span class="font-medium">${sch.content}</span>
+              </div>
+            </div>
+
+            <!-- 클릭하여 참여 대원 펼치기/접기 버튼 -->
+            <button onclick="ScheduleApp.toggleAttendees(${sch.id})" 
+                    class="w-full flex items-center justify-between p-3 bg-slate-950/70 hover:bg-slate-950 border border-slate-800 rounded-2xl text-xs transition active:scale-[0.98]">
+              <div class="flex items-center gap-3 font-bold">
+                <span class="text-emerald-400 flex items-center gap-1">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> 참석 ${attendList.length}명
+                </span>
+                <span class="text-blue-400 flex items-center gap-1">
+                  <i class="fa-solid fa-people-arrows text-[10px]"></i> 대타 ${subList.length}명
+                </span>
+                <span class="text-slate-500 flex items-center gap-1">
+                  <i class="fa-solid fa-circle-xmark text-[10px]"></i> 불참 ${absentList.length}명
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] ${isExpanded ? 'text-amber-400' : 'text-slate-400'} font-bold">
+                <span>${isExpanded ? '명단 닫기' : '누가 오나요?'}</span>
+                <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[10px]"></i>
+              </div>
+            </button>
+
+            <!-- 클릭 시 나타나는 대원 명단 영역 (토글) -->
+            ${isExpanded ? `
+              <div class="bg-slate-950/90 rounded-2xl p-3.5 border border-slate-800 space-y-3 text-xs">
+                
+                <!-- 1. 참석 대원 -->
+                <div>
+                  <div class="text-[11px] font-bold text-emerald-400 mb-1.5 flex items-center gap-1">
+                    <i class="fa-solid fa-user-check text-[10px]"></i> 정규 참석 대원 (${attendList.length}명)
+                  </div>
+                  ${attendList.length > 0 ? `
+                    <div class="flex flex-wrap gap-1.5">
+                      ${attendList.map(a => `
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold text-[11px]">
+                          ${a.full}
+                        </span>
+                      `).join('')}
+                    </div>
+                  ` : `<p class="text-[11px] text-slate-600 pl-1">참석 등록 대원이 없습니다.</p>`}
+                </div>
+
+                <!-- 2. 대타 대원 -->
+                ${subList.length > 0 ? `
+                  <div class="pt-2 border-t border-slate-800/80">
+                    <div class="text-[11px] font-bold text-blue-400 mb-1.5 flex items-center gap-1">
+                      <i class="fa-solid fa-people-arrows text-[10px]"></i> 대타 참석 대원 (${subList.length}명)
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${subList.map(s => `
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-950/70 border border-blue-500/40 text-blue-300 font-bold text-[11px]">
+                          ${s.full}
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- 3. 불참 대원 -->
+                ${absentList.length > 0 ? `
+                  <div class="pt-2 border-t border-slate-800/80">
+                    <div class="text-[11px] font-bold text-slate-400 mb-1.5 flex items-center gap-1">
+                      <i class="fa-solid fa-user-xmark text-[10px] text-slate-500"></i> 불참 대원 (${absentList.length}명)
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${absentList.map(ab => `
+                        <span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-400 text-[10px]">
+                          ${ab.full}
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+              </div>
+            ` : ''}
+
+            <!-- 참석/대타/불참 선택 버튼 -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button onclick="ScheduleApp.setAttendance(${sch.id}, 'attend')" 
+                      class="py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                        myStatus === 'attend' 
+                          ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 ring-2 ring-emerald-400' 
+                          : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                      }">
+                <i class="fa-solid fa-check"></i> 정규참석
+              </button>
+
+              <button onclick="ScheduleApp.setAttendance(${sch.id}, 'sub')" 
+                      class="py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                        myStatus === 'sub' 
+                          ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 ring-2 ring-blue-400' 
+                          : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                      }">
+                <i class="fa-solid fa-users"></i> 대타참석
+              </button>
+
+              <button onclick="ScheduleApp.setAttendance(${sch.id}, 'absent')" 
+                      class="py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                        myStatus === 'absent' 
+                          ? 'bg-rose-900/80 text-white shadow-lg ring-2 ring-rose-500' 
+                          : 'bg-slate-800 hover:bg-slate-700 text-slate-400'
+                      }">
+                <i class="fa-solid fa-xmark"></i> 불참
+              </button>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+    
       render() {
         const container = document.getElementById('scheduleListContainer');
         if (!appState.schedules || appState.schedules.length === 0) {
@@ -1169,6 +1357,7 @@
             </div>
           `;
         }).join('');
+        
       },
       submitAttendance(scheduleId, type) {
         if (!currentUser) {
