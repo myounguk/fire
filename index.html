@@ -1047,7 +1047,15 @@
           <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
             <div class="flex items-center justify-between mb-1">
               <span class="font-extrabold text-white text-xs">${n.title}</span>
-              <span class="text-[10px] text-slate-500">${n.date}</span>
+              <div class="flex items-center space-x-1.5">
+                <span class="text-[10px] text-slate-500">${n.date}</span>
+                ${isAdminMode ? `
+                  <button onclick="Admin.deleteNotice('${n.id}')" title="공지 삭제"
+                          class="w-5 h-5 rounded-md bg-red-950/80 hover:bg-red-900 border border-red-800/80 text-red-400 flex items-center justify-center transition active:scale-95">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                  </button>
+                ` : ''}
+              </div>
             </div>
             <p class="text-slate-300 text-[11px] whitespace-pre-line leading-relaxed">${n.content}</p>
           </div>
@@ -1397,7 +1405,6 @@
         const member = members.find(m => m.id === memberId);
         if (!member) return;
         
-        // 🚨 오직 관리자(isAdminMode === true)만 수정 및 삭제 가능하도록 엄격 통제
         const canEdit = Boolean(isAdminMode);
 
         document.getElementById('detailMemberId').value = member.id;
@@ -1407,7 +1414,6 @@
         document.getElementById('detailMemAddress').value = member.address || '';
         document.getElementById('detailDirectCallBtn').href = `tel:${member.phone}`;
         
-        // 관리자가 아니면 입력창 전부 비활성화(disabled)
         document.getElementById('detailMemName').disabled = !canEdit;
         document.getElementById('detailMemRole').disabled = !canEdit;
         document.getElementById('detailMemPhone').disabled = !canEdit;
@@ -1699,6 +1705,16 @@
           author: currentUser ? currentUser.rank : '관리자'
         });
         syncState();
+      },
+      deleteNotice(noticeId) {
+        if (!isAdminMode) return;
+        const notice = (appState.notices || []).find(n => n.id === noticeId);
+        const title = notice ? `[${notice.title}]` : "해당";
+        if (confirm(`${title} 공지사항을 삭제하시겠습니까?`)) {
+          appState.notices = (appState.notices || []).filter(n => n.id !== noticeId);
+          syncState();
+          alert("공지사항이 삭제되었습니다.");
+        }
       },
       openScheduleModal() {
         const todayStr = new Date().toISOString().slice(0, 10);
