@@ -74,51 +74,52 @@
       cursor: pointer;
     }
   </style>
-  <!-- ================= 최상단 완벽 고정 헤더 (아이폰 노치/다이내믹 아일랜드 Safe Area 완벽 대응) ================= -->
-<header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 pb-2.5 flex items-center justify-between shadow-lg"
-        style="padding-top: max(env(safe-area-inset-top), 12px);">
-  
-  <!-- 좌측 로고 및 대 명칭 -->
-  <div class="flex items-center space-x-2 min-w-0 shrink">
-    <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
-      <img src="./logo.png" alt="대 마크" class="w-full h-full object-contain p-0.5" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/785/785116.png';">
-    </div>
-    
-    <div class="flex items-center space-x-1.5 min-w-0">
-      <h1 class="text-sm font-extrabold text-white tracking-tight truncate whitespace-nowrap">
-        서귀포 남성직할대
-      </h1>
-      <span id="syncIndicator" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-950/90 text-emerald-400 border border-emerald-500/60 shadow-sm shrink-0">
-        <span class="w-1.5 h-1.5 mr-1 bg-emerald-400 rounded-full animate-ping"></span>
-        <span id="syncStatusText">실시간</span>
-      </span>
-    </div>
-  </div>
-  
-  <!-- 우측 대원 프로필 / 로그인 / 관리자 모드 버튼 (줄바꿈 방지 shrink-0 nowrap) -->
-  <div class="flex items-center space-x-1.5 shrink-0 whitespace-nowrap pl-1">
-    <div id="userProfileBadge" class="hidden items-center bg-slate-800 border border-slate-700 rounded-full pl-2 pr-1 py-0.5 text-xs">
-      <span id="headerUserName" class="font-bold text-amber-400 mr-1 text-[11px] truncate max-w-[85px]">대원</span>
-      <button onclick="Auth.logout()" title="로그아웃" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
-        <i class="fa-solid fa-right-from-bracket text-[8px]"></i>
-      </button>
-    </div>
-    
-    <button id="btnLoginModal" onclick="Auth.openAuthModal()" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md transition flex items-center space-x-1">
-      <i class="fa-solid fa-user-shield text-[11px]"></i>
-      <span>대원인증</span>
-    </button>
-    
-    <button onclick="Admin.toggleMode()" id="adminToggleBtn" title="관리자 모드" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 shadow">
-      <i class="fa-solid fa-lock text-xs"></i>
-    </button>
-  </div>
-</header>
-
-<!-- 헤더 고정 높이만큼 본문을 밀어주는 완충 영역 (아이폰 노치 높이 자동 가산) -->
-<div style="height: calc(env(safe-area-inset-top, 0px) + 54px);"></div>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 overflow-x-hidden selection:bg-red-500 selection:text-white">
+  
+  <!-- ================= 최상단 완벽 고정 헤더 (아이폰 노치/다이내믹 아일랜드 Safe Area 완벽 대응) ================= -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 pb-2.5 flex items-center justify-between shadow-lg"
+          style="padding-top: max(env(safe-area-inset-top), 12px);">
+    <!-- 좌측 로고 및 대 명칭 -->
+    <div class="flex items-center space-x-2 min-w-0 shrink">
+      <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+        <img src="./logo.png" alt="대 마크" class="w-full h-full object-contain p-0.5" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/785/785116.png';">
+      </div>
+      
+      <div class="flex items-center space-x-1.5 min-w-0">
+        <h1 class="text-sm font-extrabold text-white tracking-tight truncate whitespace-nowrap">
+          서귀포 남성직할대
+        </h1>
+        <span id="syncIndicator" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-950/90 text-emerald-400 border border-emerald-500/60 shadow-sm shrink-0">
+          <span class="w-1.5 h-1.5 mr-1 bg-emerald-400 rounded-full animate-ping"></span>
+          <span id="syncStatusText">실시간</span>
+        </span>
+      </div>
+    </div>
+    
+    <!-- 우측 대원 프로필 / 로그인 / 관리자 모드 버튼 (줄바꿈 방지 shrink-0 nowrap) -->
+    <div class="flex items-center space-x-1.5 shrink-0 whitespace-nowrap pl-1">
+      <div id="userProfileBadge" class="hidden items-center bg-slate-800 border border-slate-700 rounded-full pl-2 pr-1 py-0.5 text-xs">
+        <span id="headerUserName" class="font-bold text-amber-400 mr-1 text-[11px] truncate max-w-[85px]">대원</span>
+        <button onclick="Auth.logout()" title="로그아웃" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-right-from-bracket text-[8px]"></i>
+        </button>
+      </div>
+      
+      <button id="btnLoginModal" onclick="Auth.openAuthModal()" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md transition flex items-center space-x-1">
+        <i class="fa-solid fa-user-shield text-[11px]"></i>
+        <span>대원인증</span>
+      </button>
+      
+      <button onclick="Admin.toggleMode()" id="adminToggleBtn" title="관리자 모드" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 shadow">
+        <i class="fa-solid fa-lock text-xs"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 헤더 고정 높이만큼 본문을 밀어주는 완충 영역 (아이폰 노치 높이 자동 가산) -->
+  <div style="height: calc(env(safe-area-inset-top, 0px) + 54px);"></div>
+
   <!-- ================= 링크 접속 시 첫 화면 (로고 & 가입번호 1190) ================= -->
   <div id="firstLandingScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between items-center p-6 text-center overflow-y-auto">
     <div class="w-full pt-6 flex justify-end">
@@ -265,7 +266,7 @@
         </form>
       </div>
 
-            <!-- 평상시 대기 안내 카드 (출동 상황이 없을 때 표시) -->
+      <!-- 평상시 대기 안내 카드 (출동 상황이 없을 때 표시) -->
       <div id="standbyStatusCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-center">
         <div class="w-12 h-12 rounded-2xl bg-emerald-950/80 border border-emerald-800/80 flex items-center justify-center mx-auto mb-3 text-emerald-400 text-xl shadow-inner">
           <i class="fa-solid fa-shield-halved"></i>
@@ -450,11 +451,10 @@
           <label class="block text-slate-300 font-bold mb-1">대원 성명</label>
           <input type="text" id="authInputName" placeholder="예: 홍길동" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
         </div>
-       <div>
-  <label class="block text-slate-300 font-bold mb-1">연락처 (전체 번호)</label>
-  <input type="tel" maxlength="13" id="authInputPhone4" placeholder="예: 01012345678" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
-</div>
-      
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">연락처 (전체 번호)</label>
+          <input type="tel" maxlength="13" id="authInputPhone4" placeholder="예: 01012345678" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
+        </div>
         <div>
           <label class="block text-slate-300 font-bold mb-1">의소대 가입코드 </label>
           <input type="password" id="authInputCode" placeholder="" value="" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
@@ -545,7 +545,6 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-
       <!-- 폼 컨테이너: flex-1 및 flex-col로 큰 박스 안에서 일정한 간격 자동 배분 -->
       <form onsubmit="Admin.saveSchedule(event)" class="flex flex-col flex-1 space-y-4 text-xs">
         <!-- 훈련/일정 명칭 -->
@@ -553,7 +552,6 @@
           <label class="block text-slate-300 font-bold mb-1.5">훈련/일정 명칭</label>
           <input type="text" id="schInputTitle" placeholder="예: 소방 야간 기동순찰 및 예방점검" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:border-blue-500 focus:outline-none transition">
         </div>
-
         <!-- 날짜 및 시간 선택 칸 (2분할 균등 그리드 정렬) -->
         <div class="grid grid-cols-2 gap-3 w-full">
           <div class="flex flex-col">
@@ -565,19 +563,16 @@
             <input type="time" id="schInputTime" value="19:00" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500 focus:outline-none transition">
           </div>
         </div>
-
         <!-- 장소 입력 -->
         <div class="w-full">
           <label class="block text-slate-300 font-bold mb-1.5">장소</label>
           <input type="text" id="schInputLocation" placeholder="예: 서귀포소방서 직할대 청사" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:border-blue-500 focus:outline-none transition">
         </div>
-
         <!-- 상세 내용 및 비고 (flex-1로 박스 여유 공간에 맞춤) -->
         <div class="w-full flex flex-col">
           <label class="block text-slate-300 font-bold mb-1.5">상세 내용 및 비고</label>
           <textarea id="schInputDesc" rows="3" placeholder="준비물 및 세부 활동 지침을 입력하세요." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-normal focus:border-blue-500 focus:outline-none transition resize-none"></textarea>
         </div>
-
         <!-- 하단 액션 버튼 그룹 (자동 여백 정렬) -->
         <div class="flex items-center space-x-2.5 pt-2 mt-auto">
           <button type="button" onclick="Admin.closeScheduleModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
@@ -593,29 +588,31 @@
 
   <!-- ================= JAVASCRIPT & FIREBASE CONFIG MODULE ================= -->
   <script type="module">
-  // 숫자만 입력해도 010-XXXX-XXXX 형태로 자동 하이픈 생성
-window.formatPhoneNumber = function(input) {
-  const clean = input.value.replace(/[^0-9]/g, '').slice(0, 11);
-  if (clean.length <= 3) {
-    input.value = clean;
-  } else if (clean.length <= 7) {
-    input.value = `${clean.slice(0, 3)}-${clean.slice(3)}`;
-  } else {
-    input.value = `${clean.slice(0, 3)}-${clean.slice(3, 7)}-${clean.slice(7)}`;
-  }
-};
+    // 숫자만 입력해도 010-XXXX-XXXX 형태로 자동 하이픈 생성
+    window.formatPhoneNumber = function(input) {
+      const clean = input.value.replace(/[^0-9]/g, '').slice(0, 11);
+      if (clean.length <= 3) {
+        input.value = clean;
+      } else if (clean.length <= 7) {
+        input.value = `${clean.slice(0, 3)}-${clean.slice(3)}`;
+      } else {
+        input.value = `${clean.slice(0, 3)}-${clean.slice(3, 7)}-${clean.slice(7)}`;
+      }
+    };
+
     // =========================================================================
     // 🔥 FIREBASE 설정 (본인의 Firebase 프로젝트 키를 입력하면 전 대원 실시간 동기화)
     // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyCue7ypW3ATVqjA-ZhxHz1l_6KrHmQi6V4",
-  authDomain: "fire-dab81.firebaseapp.com",
-  projectId: "fire-dab81",
-  storageBucket: "fire-dab81.firebasestorage.app",
-  messagingSenderId: "804234112372",
-  appId: "1:804234112372:web:551058890de3783cde5021",
-  measurementId: "G-5BTY0W63RV"
-};
+      apiKey: "AIzaSyCue7ypW3ATVqjA-ZhxHz1l_6KrHmQi6V4",
+      authDomain: "fire-dab81.firebaseapp.com",
+      projectId: "fire-dab81",
+      storageBucket: "fire-dab81.firebasestorage.app",
+      messagingSenderId: "804234112372",
+      appId: "1:804234112372:web:551058890de3783cde5021",
+      measurementId: "G-5BTY0W63RV"
+    };
+
     // Firebase Modular SDK v10 CDN
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { 
@@ -769,7 +766,6 @@ window.formatPhoneNumber = function(input) {
       const calculatedDeposit = paidMembers.length * monthlyDues;
       
       appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
-
       // 로컬스토리지 저장
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       
@@ -877,22 +873,21 @@ window.formatPhoneNumber = function(input) {
     };
 
     // =========================================================================
-    // 1. 긴급출동 & 상황실 모듈
+    // 1. 긴급출동 & 상황실 모듈 (객체 선언문 복구 완료)
     // =========================================================================
-          render() {
+    window.EmergencyApp = {
+      render() {
         const emg = appState.activeEmergency;
         const banner = document.getElementById('activeEmergencyBanner');
         const cancelBtn = document.getElementById('btnCancelDispatch');
         const rosterCard = document.getElementById('situationRosterCard');
         const standbyCard = document.getElementById('standbyStatusCard');
-
         // 🔥 비상출동 발령 상태일 때만 현황판과 참석 집계 활성화
         if (emg && emg.active) {
           if (banner) banner.classList.remove('hidden');
           if (cancelBtn) cancelBtn.classList.remove('hidden');
           if (rosterCard) rosterCard.classList.remove('hidden'); // 현황판 표시
           if (standbyCard) standbyCard.classList.add('hidden');   // 대기 안내 숨김
-
           document.getElementById('emgBannerTitle').textContent = emg.title;
           document.getElementById('emgBannerLocation').textContent = emg.location;
           document.getElementById('emgBannerDesc').textContent = emg.desc || '지시사항 없음';
@@ -911,7 +906,6 @@ window.formatPhoneNumber = function(input) {
             myStatusSpan.textContent = '미응답';
             myStatusSpan.className = 'text-amber-300 font-extrabold text-xs';
           }
-
           this.renderRoster(); // 대원 응답 현황 집계 실행
         } else {
           // 🟢 평상시: 배너 및 실시간 현황판을 완전히 숨기고 정상 대기 카드로 전환
@@ -1133,7 +1127,6 @@ window.formatPhoneNumber = function(input) {
         
         const total = baseBalance + (paidCount * monthlyDues);
         appState.duesSummary.totalBalance = total;
-
         const totalBal = document.getElementById('totalDuesBalance');
         const paidRate = document.getElementById('monthlyPaidRate');
         
@@ -1175,7 +1168,6 @@ window.formatPhoneNumber = function(input) {
         const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
         const paidCount = (appState.members || []).filter(m => Boolean(m.paid)).length;
         const total = appState.duesSummary?.totalBalance || 0;
-
         let csvContent = "\uFEFF";
         csvContent += `서귀포 남성직할대 의용소방대 회비 현황 (${ymd})\n`;
         csvContent += `총 잔액,${total}원 (납부완료 ${paidCount}명 / 총원 ${appState.members.length}명)\n\n`;
@@ -1243,7 +1235,7 @@ window.formatPhoneNumber = function(input) {
         document.getElementById('authInputCode').value = "";
         this.openAuthModal();
       },
-            submitAuth() {
+      submitAuth() {
         const name = document.getElementById('authInputName').value.trim();
         const rawPhone = document.getElementById('authInputPhone4').value.trim();
         const code = document.getElementById('authInputCode').value.trim();
@@ -1251,7 +1243,6 @@ window.formatPhoneNumber = function(input) {
         // 하이픈, 공백을 모두 제거한 순수 숫자만 추출
         const cleanPhone = rawPhone.replace(/[^0-9]/g, '');
         const p4 = cleanPhone.slice(-4); // 뒤에서 4자리만 자동 추출
-
         if (!name || p4.length < 4) {
           alert("성명과 연락처(뒷 4자리 이상)를 정확히 입력하세요.");
           return;
@@ -1260,19 +1251,16 @@ window.formatPhoneNumber = function(input) {
           alert("의용소방대 가입코드가 올바르지 않습니다. (기본: 1190)");
           return;
         }
-
         // 기존 등록 대원 중 이름과 '숫자 뒷 4자리'가 일치하는지 대조
         let member = appState.members.find(m => {
           const mClean = (m.phone || '').replace(/[^0-9]/g, '');
           return m.name.trim() === name && mClean.endsWith(p4);
         });
-
         // 명부에 아직 없다면 전체 번호 또는 자동 포맷으로 신규 등록
         if (!member) {
           let fullPhone = cleanPhone.length === 11
             ? `${cleanPhone.slice(0,3)}-${cleanPhone.slice(3,7)}-${cleanPhone.slice(7)}`
             : `010-2103-${p4}`;
-
           member = {
             id: 'm_' + Date.now(),
             name,
@@ -1284,7 +1272,6 @@ window.formatPhoneNumber = function(input) {
           appState.members.push(member);
           syncState();
         }
-
         currentUser = member;
         localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
         this.closeAuthModal();
@@ -1471,17 +1458,14 @@ window.formatPhoneNumber = function(input) {
         const timeVal = document.getElementById('schInputTime').value;
         const location = document.getElementById('schInputLocation').value.trim();
         const desc = document.getElementById('schInputDesc').value.trim();
-
         if (!title || !dateVal || !timeVal || !location) {
           alert("필수 항목을 모두 입력해주세요.");
           return;
         }
-
         const days = ['일', '월', '화', '수', '목', '금', '토'];
         const dObj = new Date(dateVal);
         const dayOfWeek = days[dObj.getDay()];
         const formattedDate = `${dateVal} (${dayOfWeek}) ${timeVal}`;
-
         appState.schedules.unshift({
           id: 's_' + Date.now(),
           title,
@@ -1490,7 +1474,6 @@ window.formatPhoneNumber = function(input) {
           desc: desc || "의용소방대 정기 훈련 및 활동",
           attendees: {}
         });
-
         this.closeScheduleModal();
         syncState();
         alert("✅ 새로운 일정이 등록되었습니다.");
