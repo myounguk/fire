@@ -443,8 +443,11 @@
         </div>
         <div>
           <label class="block text-slate-300 font-bold mb-1">연락처 뒷 4자리</label>
-          <input type="tel" maxlength="4" id="authInputPhone4" placeholder="예: 1234" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
-        </div>
+         <div>
+  <label class="block text-slate-300 font-bold mb-1">연락처</label>
+  <input type="tel" id="editMemberPhone" maxlength="13" oninput="formatPhoneNumber(this)" placeholder="010-0000-0000" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-indigo-500 focus:outline-none">
+</div>
+      
         <div>
           <label class="block text-slate-300 font-bold mb-1">의소대 가입코드 </label>
           <input type="password" id="authInputCode" placeholder="" value="" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
@@ -583,6 +586,17 @@
 
   <!-- ================= JAVASCRIPT & FIREBASE CONFIG MODULE ================= -->
   <script type="module">
+  // 숫자만 입력해도 010-XXXX-XXXX 형태로 자동 하이픈 생성
+window.formatPhoneNumber = function(input) {
+  const clean = input.value.replace(/[^0-9]/g, '').slice(0, 11);
+  if (clean.length <= 3) {
+    input.value = clean;
+  } else if (clean.length <= 7) {
+    input.value = `${clean.slice(0, 3)}-${clean.slice(3)}`;
+  } else {
+    input.value = `${clean.slice(0, 3)}-${clean.slice(3, 7)}-${clean.slice(7)}`;
+  }
+};
     // =========================================================================
     // 🔥 FIREBASE 설정 (본인의 Firebase 프로젝트 키를 입력하면 전 대원 실시간 동기화)
     // =========================================================================
