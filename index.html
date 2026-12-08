@@ -5,27 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>서귀포 남성직할대 의용소방대</title>
   
-  <!-- ================= LOGO.PNG: 홈화면 바로가기 & 카카오톡 링크공유(OG) 설정 ================= -->
+  <!-- ================= LOGO.PNG: 홈화면 바로가기 & 카카오톡 링크공유(OG) ================= -->
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="shortcut icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./logo.png">
-  <link rel="apple-touch-startup-image" href="./logo.png">
   
-  <!-- 카카오톡 / SNS 링크 공유 시 뜨는 썸네일 및 제목 (Open Graph) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="서귀포 남성직할대 의용소방대">
   <meta property="og:description" content="실시간 비상출동·일정·회비·조직 통합 운영 시스템">
   <meta property="og:image" content="./logo.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="./logo.png">
-
-  <!-- PWA & Mobile Web Meta -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="서귀포남성의소대">
   <meta name="theme-color" content="#0f172a">
   
-  <!-- Dynamic PWA Manifest (logo.png 자동 연결) -->
+  <!-- Dynamic PWA Manifest -->
   <link id="pwa-manifest" rel="manifest" href="">
 
   <!-- Tailwind CSS CDN -->
@@ -89,23 +80,22 @@
 </head>
 <body class="bg-navy-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
 
-  <!-- ================= ADMIN MODE ACTIVE TOP BANNER ================= -->
+  <!-- ================= ADMIN MODE TOP BANNER ================= -->
   <div id="adminModeTopBanner" class="hidden sticky top-0 z-50 bg-amber-500 text-slate-950 px-4 py-1.5 text-xs font-black items-center justify-between shadow-md">
     <div class="flex items-center gap-1.5">
       <i class="fa-solid fa-user-shield"></i>
-      <span>관리자 모드로 화면 사용 중 (즉시 편집·입금·공유 활성화)</span>
+      <span>관리자 모드 활성화 (출동발령·공지전파·회비입금 즉시 처리)</span>
     </div>
     <button onclick="Admin.exitAdminMode()" class="px-2 py-0.5 bg-slate-950 text-amber-400 rounded-md text-[11px] font-bold hover:bg-slate-800">
       모드 종료
     </button>
   </div>
 
-  <!-- ================= TOP APP BAR (logo.png 적용) ================= -->
+  <!-- ================= TOP APP BAR (logo.png 연동) ================= -->
   <header class="sticky top-0 z-40 bg-navy-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-md">
     <div class="flex items-center space-x-2.5">
-      <!-- logo.png 우선 표시 (파일 없을 시 기본 소방 아이콘 폴백) -->
       <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
-        <img src="./logo.png" alt="서귀포남성의소대 로고" class="w-full h-full object-contain"
+        <img src="./logo.png" alt="로고" class="w-full h-full object-contain"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
         <div class="hidden w-full h-full bg-fire-600 items-center justify-center text-white">
           <i class="fa-solid fa-fire-flame-curved text-lg"></i>
@@ -121,13 +111,11 @@
     </div>
     
     <div class="flex items-center space-x-2">
-      <!-- Quick Siren Sound Test -->
       <button onclick="SoundEngine.playEmergencyAlarm()" title="사이렌 테스트" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-red-400 active:scale-95 transition text-xs border border-slate-700/60 flex items-center gap-1">
         <i class="fa-solid fa-volume-high"></i>
         <span class="text-[11px] font-bold">경보음</span>
       </button>
 
-      <!-- Sync Refresh Button -->
       <button onclick="App.refreshAllData()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 active:scale-95 transition text-xs border border-slate-700/60">
         <i class="fa-solid fa-rotate-right"></i>
       </button>
@@ -137,12 +125,12 @@
   <!-- ================= MAIN CONTENT WRAPPER ================= -->
   <main class="flex-1 w-full max-w-lg mx-auto p-3.5 pb-24 space-y-4">
 
-    <!-- 1. Real-time Emergency Dispatch Banner (Active) -->
-    <div id="emergencyLiveContainer" class="hidden">
+    <!-- 1. [상단: 긴급 비상 출동 명령 & 내 응답 카드] (비상 발령 시 표출) -->
+    <div id="emergencyLiveContainer">
       <!-- Dynamic Emergency Card Inserted Here -->
     </div>
 
-    <!-- 2. Notices Bar (대원은 내용만 열람 / 관리자는 작성 및 카톡 공유) -->
+    <!-- 2. Notices Bar (대원은 내용만 / 관리자는 작성 및 공유) -->
     <section class="bg-navy-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-2.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-1.5">
@@ -152,14 +140,13 @@
         </div>
         <div class="flex items-center gap-2">
           <span class="text-[10px] text-slate-400">터치하여 내용 확인</span>
-          <!-- 관리자 모드 전용: 공지 작성 토글 버튼 -->
           <button id="adminBtnToggleNoticeForm" onclick="Admin.toggleInlineForm('inlineNoticeForm')" class="hidden px-2 py-0.5 bg-amber-500 text-slate-950 font-extrabold text-[10px] rounded-md shadow">
             + 공지 등록
           </button>
         </div>
       </div>
 
-      <!-- 🛠️ [관리자 전용 인스크린 공지사항 작성 폼] -->
+      <!-- 관리자 공지 작성 폼 -->
       <div id="inlineNoticeForm" class="hidden bg-slate-950 border border-amber-500/50 rounded-xl p-3 space-y-2.5 text-xs">
         <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
           <span class="font-bold text-amber-400"><i class="fa-solid fa-pen-to-square mr-1"></i>새 공지사항 작성 (관리자)</span>
@@ -183,23 +170,23 @@
 
     <!-- 3. Navigation Tab Pages -->
     
-    <!-- TAB 1: 🚨 출동 상황 / 상황실 -->
+    <!-- TAB 1: 🚨 출동 상황 / 상황실 종합 상황판 -->
     <div id="tab-dispatch" class="tab-content space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-100 flex items-center gap-1.5">
           <i class="fa-solid fa-tower-broadcast text-red-500"></i> 긴급 출동 & 상황실
         </h3>
-        <span class="text-[11px] text-slate-400">실시간 현황</span>
+        <span class="text-[11px] text-slate-400">대원 실시간 집결 현황판</span>
       </div>
 
-      <!-- 🛠️ [관리자 전용 인스크린 비상출동 발령/해제 컨트롤 박스] -->
+      <!-- 🛠️ [관리자 전용 비상출동 발령 콘솔] -->
       <div id="adminDispatchControlBox" class="hidden bg-slate-900 border-2 border-amber-500/60 rounded-2xl p-4 space-y-3 shadow-lg text-xs">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
           <h4 class="font-black text-amber-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-user-shield"></i> 관리자 출동 발령 & 상황 해제
+            <i class="fa-solid fa-user-shield"></i> 관리자 출동 명령 발령 콘솔
           </h4>
           <button onclick="Admin.endActiveEmergency()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg shadow active:scale-95 transition">
-            🚨 현재 상황 즉시 해제
+            🚨 현재 출동 즉시 해제
           </button>
         </div>
 
@@ -208,7 +195,7 @@
             <label class="block text-slate-400 text-[11px] mb-1">상황 구분</label>
             <select id="admEmgType" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl px-3 text-white">
               <option value="화재 출동 (비상소집)">화재 출동 (비상소집)</option>
-              <option value="산불 진화 지원">산불 진화 지원</option>
+              <option value="산불 진화 지원 (비상소집)">산불 진화 지원 (비상소집)</option>
               <option value="태풍/풍수해 예방 순찰">태풍/풍수해 예방 순찰</option>
               <option value="실종자 수색 지원">실종자 수색 지원</option>
               <option value="기타 긴급 비상소집">기타 긴급 비상소집</option>
@@ -234,8 +221,9 @@
         </div>
       </div>
 
-      <div id="dispatchDetailCard" class="bg-navy-900 border border-slate-800 rounded-2xl p-4 shadow-sm text-center py-6">
-        <!-- Live Emergency Detail or Idle State -->
+      <!-- ⭐ [하단: 실시간 대원 출동 모니터링 종합 전광판] (빨간 박스와 완전히 다른 상황실 뷰) -->
+      <div id="dispatchDetailCard">
+        <!-- Rendered by EmergencyApp.renderTacticalRoster() -->
       </div>
 
       <!-- Past Emergency Archives -->
@@ -258,7 +246,7 @@
         <span class="text-[11px] text-slate-400">동원 인원 관리</span>
       </div>
 
-      <!-- 🛠️ [관리자 전용 인스크린 일정 등록 박스] -->
+      <!-- 관리자 일정 등록 박스 -->
       <div id="adminScheduleControlBox" class="hidden bg-slate-900 border-2 border-amber-500/60 rounded-2xl p-4 space-y-2.5 shadow-lg text-xs">
         <h4 class="font-black text-amber-400 flex items-center gap-1.5 border-b border-slate-800 pb-2">
           <i class="fa-solid fa-calendar-plus"></i> 새 훈련/근무 일정 등록 (관리자)
@@ -308,11 +296,11 @@
       </div>
 
       <div id="memberListContainer" class="space-y-2">
-        <!-- Render Members grouped by Rank -->
+        <!-- Render Members -->
       </div>
     </div>
 
-    <!-- TAB 4: 💰 회비 현황 (작은 박스 길이 일관성 정렬 + 인스크린 즉시 입금 확인) -->
+    <!-- TAB 4: 💰 회비 현황 (작은 박스 일관성 100% 정렬 + 원클릭 즉시 입금 확인) -->
     <div id="tab-dues" class="tab-content hidden space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-100 flex items-center gap-1.5">
@@ -321,7 +309,7 @@
         <span id="currentDuesMonthLabel" class="text-xs font-bold text-amber-400 bg-amber-950/60 border border-amber-800/50 px-2.5 py-1 rounded-lg">2025년 03월</span>
       </div>
 
-      <!-- 1. 대대 총 보유 잔액 & 요약 큰 박스 (내부 작은 박스 규격 100% 통일) -->
+      <!-- 1. 총 잔액 & 요약 큰 박스 -->
       <div class="bg-navy-900 border border-slate-800 rounded-2xl p-4 shadow-md space-y-3">
         <div class="flex justify-between items-center">
           <div>
@@ -333,7 +321,6 @@
           </span>
         </div>
 
-        <!-- 내부 2등분 균등 박스 -->
         <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div class="w-full h-14 bg-slate-950/80 border border-slate-800 px-3 rounded-xl flex items-center justify-between">
             <span class="text-[11px] text-slate-400 font-medium">이달 납부</span>
@@ -345,7 +332,6 @@
           </div>
         </div>
 
-        <!-- 계좌 안내 박스 (동일 폭 w-full) -->
         <div class="w-full bg-slate-950/80 p-3 rounded-xl border border-slate-800 text-xs flex justify-between items-center gap-2">
           <div class="min-w-0 flex-1">
             <span class="text-[10px] text-slate-400 block mb-0.5">입금 계좌 안내</span>
@@ -357,7 +343,7 @@
         </div>
       </div>
 
-      <!-- 🛠️ [관리자 전용 인스크린 회비 입금 입력 박스 - 내부 입력창 크기 완벽 통일] -->
+      <!-- 관리자 회비 입력 박스 -->
       <div id="adminDuesControlBox" class="hidden bg-slate-900 border-2 border-amber-500/60 rounded-2xl p-4 space-y-3 shadow-lg text-xs">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
           <h4 class="font-black text-amber-400 flex items-center gap-1.5">
@@ -395,29 +381,26 @@
         </button>
       </div>
 
-      <!-- 2. 대원별 회비 입금 목록 큰 박스 (내부 작은 박스들 폭·높이 일관성 100% 맞춤) -->
+      <!-- 2. 대원별 회비 입금 목록 큰 박스 -->
       <div class="bg-navy-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
-        <!-- 상단 월 선택 헤더 박스 -->
         <div class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
           <span class="text-xs font-bold text-slate-300 pl-1">조회 연월 선택</span>
           <input type="month" id="duesMonthPicker" onchange="Dues.loadMonthlyStatus(this.value)" class="h-8 bg-navy-900 border border-slate-700 rounded-lg px-2.5 text-xs text-white font-mono focus:outline-none focus:border-amber-500">
         </div>
 
-        <!-- 컬럼 가이드 헤더 -->
         <div class="grid grid-cols-12 px-2 text-[10px] font-bold text-slate-400">
           <div class="col-span-5">대원 (직책 / 성명)</div>
           <div class="col-span-3 text-center">입금일자</div>
           <div class="col-span-4 text-right">납부금액 / 상태</div>
         </div>
 
-        <!-- 대원별 회비 목록 컨테이너 (작은 박스들 길이 고정 정렬) -->
         <div id="duesTableContainer" class="space-y-2">
           <!-- Render Member Dues Status Items -->
         </div>
       </div>
     </div>
 
-    <!-- TAB 5: 👤 내 정보 & 화면 관리자 모드 스위치 -->
+    <!-- TAB 5: 👤 내 정보 & 관리자 모드 스위치 -->
     <div id="tab-profile" class="tab-content hidden space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-100 flex items-center gap-1.5">
@@ -425,12 +408,11 @@
         </h3>
       </div>
 
-      <!-- User Profile Card -->
       <div id="profileCard" class="bg-navy-900 border border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
-        <!-- Render Profile Details or Login Button -->
+        <!-- Render Profile Details -->
       </div>
 
-      <!-- ⭐ [인스크린 관리자 모드 전환 스위치 카드] -->
+      <!-- 관리자 모드 스위치 카드 -->
       <div class="bg-gradient-to-r from-slate-900 to-navy-900 border border-amber-500/40 rounded-2xl p-4 shadow-md space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-2.5">
@@ -445,16 +427,14 @@
           <span id="adminStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">일반 대원 모드</span>
         </div>
 
-        <!-- PIN 입력 영역 (관리자 모드 비활성 시 표시) -->
         <div id="adminPinUnlockBox" class="flex gap-2">
-          <input type="password" maxlength="4" id="adminMasterPinInput" placeholder="관리자 PIN (1199)" 
+          <input type="password" maxlength="4" id="adminMasterPinInput" placeholder="관리자 PIN (0000)" 
             class="flex-1 h-10 bg-slate-950 border border-slate-700 rounded-xl px-3 text-xs text-white font-mono tracking-widest focus:outline-none focus:border-amber-500">
           <button onclick="Admin.enableAdminMode()" class="h-10 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow active:scale-95 transition shrink-0">
             관리자 모드 켜기
           </button>
         </div>
 
-        <!-- 관리자 모드 활성 시 표시되는 컨트롤 버튼 -->
         <div id="adminActiveActionsBox" class="hidden space-y-2 pt-1 border-t border-slate-800">
           <div class="grid grid-cols-2 gap-2">
             <button onclick="Admin.resetMockData()" class="h-9 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs rounded-xl border border-slate-700">
@@ -505,8 +485,6 @@
   <!-- ================= BOTTOM NAVIGATION BAR ================= -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-navy-900/95 backdrop-blur-md border-t border-slate-800 max-w-lg mx-auto">
     <div class="grid grid-cols-5 h-16">
-      
-      <!-- Tab 1: Dispatch -->
       <button onclick="Nav.switchTab('dispatch')" id="nav-dispatch" class="nav-btn relative flex flex-col items-center justify-center text-fire-500 font-bold">
         <div class="relative">
           <i class="fa-solid fa-tower-broadcast text-lg"></i>
@@ -515,7 +493,6 @@
         <span class="text-[10px] mt-1">출동상황</span>
       </button>
 
-      <!-- Tab 2: Schedules -->
       <button onclick="Nav.switchTab('schedule')" id="nav-schedule" class="nav-btn relative flex flex-col items-center justify-center text-slate-400 hover:text-slate-200">
         <div class="relative">
           <i class="fa-solid fa-calendar-days text-lg"></i>
@@ -524,32 +501,26 @@
         <span class="text-[10px] mt-1">일정/모집</span>
       </button>
 
-      <!-- Tab 3: Members -->
       <button onclick="Nav.switchTab('members')" id="nav-members" class="nav-btn relative flex flex-col items-center justify-center text-slate-400 hover:text-slate-200">
         <i class="fa-solid fa-users text-lg"></i>
         <span class="text-[10px] mt-1">대원조직</span>
       </button>
 
-      <!-- Tab 4: Dues -->
       <button onclick="Nav.switchTab('dues')" id="nav-dues" class="nav-btn relative flex flex-col items-center justify-center text-slate-400 hover:text-slate-200">
         <i class="fa-solid fa-sack-dollar text-lg"></i>
         <span class="text-[10px] mt-1">회비현황</span>
       </button>
 
-      <!-- Tab 5: Profile & Admin -->
       <button onclick="Nav.switchTab('profile')" id="nav-profile" class="nav-btn relative flex flex-col items-center justify-center text-slate-400 hover:text-slate-200">
         <i class="fa-solid fa-id-badge text-lg"></i>
         <span class="text-[10px] mt-1">내정보</span>
       </button>
-
     </div>
   </nav>
 
-  <!-- ================= MODAL: 1. NOTICE BOXED DETAIL POPUP (대원은 내용만 / 관리자만 공유 버튼) ================= -->
+  <!-- ================= MODAL: 1. NOTICE BOXED DETAIL POPUP ================= -->
   <div id="modalNoticeDetail" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-navy-900 border border-slate-700 rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in duration-150">
-      
-      <!-- Modal Header -->
       <div class="p-4 bg-slate-800/80 border-b border-slate-700 flex justify-between items-start">
         <div class="space-y-1 pr-2">
           <div class="flex items-center gap-1.5">
@@ -564,7 +535,6 @@
         </button>
       </div>
 
-      <!-- Modal Body (Boxed Content) -->
       <div class="p-4 overflow-y-auto custom-scrollbar flex-1">
         <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
           <p id="modalNoticeContent" class="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap select-text">
@@ -573,14 +543,12 @@
         </div>
       </div>
 
-      <!-- 일반 대원용 하단 닫기 영역 (공유/복사 버튼 없음) -->
       <div id="modalNoticeMemberFooter" class="p-3.5 bg-slate-900 border-t border-slate-800">
         <button onclick="UI.closeModal('modalNoticeDetail')" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl border border-slate-700">
           내용 확인 닫기
         </button>
       </div>
 
-      <!-- 🛠️ 관리자 모드 전용 하단 버튼 (카카오톡 공유 / 본문 복사 / 삭제) -->
       <div id="modalNoticeAdminFooter" class="hidden p-3.5 bg-slate-900 border-t border-slate-800 space-y-2">
         <div class="text-[10px] text-amber-400 font-bold flex items-center gap-1">
           <i class="fa-solid fa-user-shield"></i> 관리자 전용 전파 도구
@@ -597,7 +565,6 @@
           </button>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -638,7 +605,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: 3. AUTH (LOGIN / SIGNUP - logo.png 포함) ================= -->
+  <!-- ================= MODAL: 3. AUTH (LOGIN / SIGNUP) ================= -->
   <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-navy-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
@@ -649,13 +616,11 @@
         <button onclick="UI.closeModal('modalAuth')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <!-- Auth Tabs -->
       <div class="grid grid-cols-2 gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs">
         <button onclick="Auth.switchMode('login')" id="authTabLogin" class="py-1.5 rounded-lg bg-fire-600 text-white font-bold transition">로그인</button>
         <button onclick="Auth.switchMode('signup')" id="authTabSignup" class="py-1.5 rounded-lg text-slate-400 font-bold transition">신규 대원 등록</button>
       </div>
 
-      <!-- Form Fields -->
       <div class="space-y-3 text-xs">
         <div>
           <label class="block text-slate-400 mb-1">성명</label>
@@ -701,11 +666,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { 
-      getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      getFirestore, collection, doc, getDoc, setDoc, updateDoc,
       onSnapshot, query, orderBy, limit, serverTimestamp, increment 
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    // --- Dynamic PWA Manifest with logo.png ---
+    // Dynamic PWA Manifest
     (function setupDynamicManifest() {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
       const baseDir = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
@@ -727,7 +692,7 @@
       document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
     })();
 
-    // --- Firebase Configuration ---
+    // Firebase Config
     const firebaseConfig = {
   apiKey: "AIzaSyCue7ypW3ATVqjA-ZhxHz1l_6KrHmQi6V4",
   authDomain: "fire-dab81.firebaseapp.com",
@@ -749,14 +714,12 @@
       console.warn("Firebase Init fallback to local mode:", e);
     }
 
-    // System Access Codes
     const TEAM_JOIN_CODE = "1190";
     const ADMIN_MASTER_PIN = "1199";
 
-    // In-Screen Admin Mode State
     let isAdminMode = sessionStorage.getItem('sgp_admin_mode') === 'true';
 
-    // --- Initial Sample State ---
+    // Initial Sample State
     const initialSampleState = {
       activeEmergency: {
         id: "EMG_DEMO_01",
@@ -765,19 +728,19 @@
         dressCode: "기동복, 안전화, 방진마스크 착용 즉시집결",
         details: "서홍동 인근 임야 화재 확산 중. 방화선 구축 및 급수 지원 바랍니다. 안전 최우선 유의!",
         status: "active",
-        createdAt: new Date().toISOString(),
+        createdAt: "2025. 03. 15 14:30",
         createdBy: "대장 강서귀",
         responses: {
-          "강서귀_1199": { id: "강서귀_1199", name: "강서귀", rank: "대장", status: "arrived", updatedAt: "방금 전" },
-          "이정방_1190": { id: "이정방_1190", name: "이정방", rank: "부대장", status: "attending", updatedAt: "5분 전" },
-          "박천지_1190": { id: "박천지_1190", name: "박천지", rank: "부장", status: "attending", updatedAt: "8분 전" },
-          "김한라_1190": { id: "김한라_1190", name: "김한라", rank: "대원", status: "absent", updatedAt: "10분 전" }
+          "강서귀_1199": { id: "강서귀_1199", name: "강서귀", rank: "대장", status: "arrived", time: "14:42" },
+          "이정방_1190": { id: "이정방_1190", name: "이정방", rank: "부대장", status: "attending", time: "14:45" },
+          "박천지_1190": { id: "박천지_1190", name: "박천지", rank: "부장", status: "attending", time: "14:48" },
+          "김한라_1190": { id: "김한라_1190", name: "김한라", rank: "대원", status: "absent", time: "14:40" }
         }
       },
       pastEmergencies: [
         {
           id: "EMG_OLD_01",
-          type: "태풍 피해 예방 순찰",
+          type: "태풍 피해 예방 기동순찰",
           location: "서귀포항 및 천지연 일대",
           status: "ended",
           endedAt: "2025. 02. 20"
@@ -867,7 +830,7 @@
       localStorage.setItem('sgp_fire_app_state', JSON.stringify(appState));
     }
 
-    // ================= SOUND & NOTIFICATION ENGINE =================
+    // ================= SOUND ENGINE =================
     const SoundEngine = {
       ctx: null,
       init() {
@@ -949,14 +912,10 @@
       updateBadge(count) {
         if (count > 0) {
           document.title = `(${count}) 서귀포 남성직할대 의용소방대`;
-          if ('setAppBadge' in navigator) {
-            navigator.setAppBadge(count).catch(() => {});
-          }
+          if ('setAppBadge' in navigator) navigator.setAppBadge(count).catch(() => {});
         } else {
           document.title = `서귀포 남성직할대 의용소방대`;
-          if ('clearAppBadge' in navigator) {
-            navigator.clearAppBadge().catch(() => {});
-          }
+          if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
         }
       }
     };
@@ -999,7 +958,7 @@
       }
     };
 
-    // ================= NOTICE SYSTEM (대원은 내용만 / 관리자만 공유·삭제) =================
+    // ================= NOTICE SYSTEM =================
     window.NoticeApp = {
       openNoticeDetail(noticeId) {
         const item = appState.notices.find(n => n.id === noticeId);
@@ -1025,7 +984,6 @@
           badge.textContent = "일반공지";
         }
 
-        // 권한 분기: 대원은 내용 확인만, 관리자 모드일 때만 공유/복사/삭제 버튼 노출
         const memberFooter = document.getElementById('modalNoticeMemberFooter');
         const adminFooter = document.getElementById('modalNoticeAdminFooter');
 
@@ -1043,7 +1001,7 @@
             navigator.share({ title: item.title, text: shareText, url: window.location.href }).catch(() => {});
           } else {
             navigator.clipboard.writeText(shareText);
-            alert('카카오톡 공유 문구가 클립보드에 복사되었습니다. 단톡방에 붙여넣기 하세요!');
+            alert('카카오톡 공유 문구가 복사되었습니다. 단톡방에 붙여넣기 하세요!');
           }
         };
 
@@ -1087,7 +1045,7 @@
       }
     };
 
-    // ================= DUES SYSTEM (작은 박스 길이 일관성 정렬 + 인스크린 즉시 입금 확인) =================
+    // ================= DUES SYSTEM =================
     window.Dues = {
       async loadMonthlyStatus(monthStr) {
         if (!monthStr) monthStr = appState.selectedMonth || '2025-03';
@@ -1097,17 +1055,6 @@
         const [y, m] = monthStr.split('-');
         document.getElementById('currentDuesMonthLabel').textContent = `${y}년 ${m}월`;
 
-        if (isFirebaseReady) {
-          try {
-            const docRef = doc(db, 'dues_monthly', monthStr);
-            const snap = await getDoc(docRef);
-            if (snap.exists()) {
-              appState.currentDuesMonthRecords = snap.data().records || {};
-            }
-          } catch (e) {
-            console.error("Firestore Dues Load Failed:", e);
-          }
-        }
         this.renderSummary();
         this.renderDuesTable();
       },
@@ -1140,8 +1087,6 @@
 
           return `
             <div class="w-full p-2.5 rounded-xl ${isPaid ? 'bg-slate-900/90 border border-slate-700/80' : 'bg-slate-950/70 border border-slate-800/80'} grid grid-cols-12 items-center gap-1.5">
-              
-              <!-- 1. 좌측: 고정 폭 직책 박스(w-12) + 성명 (5칸) -->
               <div class="col-span-5 flex items-center space-x-2 min-w-0">
                 <span class="w-12 h-6 rounded-md text-[10px] font-bold inline-flex items-center justify-center shrink-0 ${isPaid ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/80' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
                   ${m.rank || '대원'}
@@ -1149,14 +1094,12 @@
                 <span class="text-xs font-bold text-slate-100 truncate">${m.name}</span>
               </div>
 
-              <!-- 2. 중앙: 고정 폭 입금일자 작은 박스 (3칸) -->
               <div class="col-span-3 flex justify-center">
                 <span class="w-full h-7 rounded-lg text-[10px] font-mono inline-flex items-center justify-center border ${isPaid ? 'bg-slate-800/90 text-slate-300 border-slate-700' : 'bg-slate-900/50 text-slate-600 border-slate-800/80'}">
                   ${isPaid ? (rec.date ? rec.date.slice(5) : '입금완료') : '-'}
                 </span>
               </div>
 
-              <!-- 3. 우측: 고정 폭 금액/상태 박스 + 관리자 즉시 확인 버튼 (4칸) -->
               <div class="col-span-4 flex items-center justify-end gap-1">
                 <span class="w-20 h-7 rounded-lg text-[11px] font-bold font-mono inline-flex items-center justify-center border shrink-0 ${isPaid ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/60' : 'bg-rose-950/40 text-rose-400 border-rose-900/50'}">
                   ${isPaid ? `${(rec.amount || 20000).toLocaleString()}원` : '미납'}
@@ -1169,7 +1112,6 @@
                   </button>
                 ` : ''}
               </div>
-
             </div>
           `;
         }).join('');
@@ -1180,100 +1122,222 @@
       }
     };
 
-    // ================= EMERGENCY & DISPATCH =================
+    // ================= EMERGENCY & DISPATCH (역할 완벽 분리) =================
     window.EmergencyApp = {
       renderActiveEmergency(emg) {
         appState.activeEmergency = emg;
         const liveContainer = document.getElementById('emergencyLiveContainer');
-        const detailCard = document.getElementById('dispatchDetailCard');
 
+        // 1. [상단: 긴급 비상 출동 명령 & 내 응답 카드]
         if (!emg || emg.status !== 'active') {
           liveContainer.innerHTML = '';
           liveContainer.classList.add('hidden');
-          detailCard.innerHTML = `
-            <div class="w-12 h-12 bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-2">
-              <i class="fa-solid fa-shield-halved text-xl"></i>
-            </div>
-            <p class="text-sm font-semibold text-slate-300">현재 발령된 비상 출동이 없습니다.</p>
-            <p class="text-xs text-slate-500 mt-1">대기 중 • 상황 발생 시 경보음과 함께 안내됩니다.</p>
-          `;
           document.getElementById('badge-dispatch').classList.add('hidden');
+        } else {
+          document.getElementById('badge-dispatch').classList.remove('hidden');
+
+          const myResp = currentUser && emg.responses ? emg.responses[currentUser.id] : null;
+          const myStatus = myResp ? myResp.status : null;
+
+          const cardHtml = `
+            <div class="siren-blink rounded-2xl p-4 text-white shadow-xl space-y-3 border border-red-400/50 text-left">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="bg-black/40 text-yellow-300 text-[10px] font-black px-2 py-0.5 rounded-full border border-yellow-400/40">
+                    🚨 긴급 비상 출동 명령
+                  </span>
+                  <h3 class="text-base font-black mt-1">${emg.type}</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="SoundEngine.playEmergencyAlarm()" class="px-2.5 py-1 bg-black/40 rounded-lg text-xs font-bold text-yellow-300 border border-yellow-400/30">
+                    <i class="fa-solid fa-volume-high"></i> 경보
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-black/30 rounded-xl p-3 text-xs space-y-1.5 border border-white/10">
+                <p><span class="text-red-200 font-semibold">📍 집결장소:</span> <span class="font-bold text-white">${emg.location || '서귀포소방서'}</span></p>
+                <p><span class="text-red-200 font-semibold">⏰ 집결/복장:</span> <span>${emg.dressCode || '기동복 착용 즉시집결'}</span></p>
+                <p><span class="text-red-200 font-semibold">📝 상황내용:</span> <span>${emg.details || '상황실 지시 대기'}</span></p>
+              </div>
+
+              <div class="flex gap-2">
+                <a href="https://map.kakao.com/link/search/${encodeURIComponent(emg.location || '서귀포소방서')}" target="_blank"
+                  class="flex-1 py-2 bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-black text-xs rounded-xl flex items-center justify-center gap-1 shadow">
+                  <i class="fa-solid fa-location-arrow"></i> 카카오맵 길찾기
+                </a>
+                ${isAdminMode ? `
+                  <button onclick="EmergencyApp.shareEmergencyToKakao()" class="py-2 px-3 bg-black/40 hover:bg-black/60 text-white font-bold text-xs rounded-xl border border-white/20">
+                    <i class="fa-solid fa-share-nodes"></i> 카톡전파
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- 대원 본인 출동 상태 응답 버튼 -->
+              <div class="pt-2 border-t border-white/20">
+                <p class="text-[11px] font-bold text-red-100 mb-2">대원 출동 상태 응답 (${currentUser ? currentUser.name : '대원'}):</p>
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="EmergencyApp.respond('attending')" class="py-2.5 rounded-xl font-black text-xs transition ${myStatus === 'attending' ? 'bg-white text-red-700 shadow-md ring-2 ring-yellow-400' : 'bg-red-800/80 hover:bg-red-700 text-white border border-red-400/40'}">
+                    출동 이동중 🏃
+                  </button>
+                  <button onclick="EmergencyApp.respond('arrived')" class="py-2.5 rounded-xl font-black text-xs transition ${myStatus === 'arrived' ? 'bg-emerald-400 text-slate-950 shadow-md ring-2 ring-white' : 'bg-emerald-800/80 hover:bg-emerald-700 text-white border border-emerald-400/40'}">
+                    현장 도착 🚒
+                  </button>
+                  <button onclick="EmergencyApp.respond('absent')" class="py-2.5 rounded-xl font-black text-xs transition ${myStatus === 'absent' ? 'bg-slate-300 text-slate-900 shadow-md' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600'}">
+                    출동 불가 ❌
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          liveContainer.innerHTML = cardHtml;
+          liveContainer.classList.remove('hidden');
+        }
+
+        // 2. ⭐ [하단: 실시간 대원 출동 모니터링 종합 상황판]
+        this.renderTacticalRoster(emg);
+      },
+
+      // ⭐ 하단 상황실 전용 실시간 집결 전광판 (현장도착/이동중/불가/미응답 분류)
+      renderTacticalRoster(emg) {
+        const detailCard = document.getElementById('dispatchDetailCard');
+
+        if (!emg || emg.status !== 'active') {
+          detailCard.innerHTML = `
+            <div class="bg-navy-900 border border-slate-800 rounded-2xl p-6 shadow-sm text-center">
+              <div class="w-12 h-12 bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                <i class="fa-solid fa-shield-halved text-xl"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-300">현재 발령된 비상 출동이 없습니다.</p>
+              <p class="text-xs text-slate-500 mt-1">평시대기 중 • 비상 상황 발생 시 사이렌 경보와 함께 전파됩니다.</p>
+            </div>
+          `;
           return;
         }
 
-        document.getElementById('badge-dispatch').classList.remove('hidden');
+        const members = appState.members || [];
+        const responses = emg.responses || {};
 
-        const myResp = currentUser && emg.responses ? emg.responses[currentUser.id] : null;
-        const myStatus = myResp ? myResp.status : null;
+        const arrived = [];
+        const attending = [];
+        const absent = [];
+        const unanswered = [];
 
-        const responsesList = Object.values(emg.responses || {});
-        const attendingCount = responsesList.filter(r => r.status === 'attending' || r.status === 'arrived').length;
-        const arrivedCount = responsesList.filter(r => r.status === 'arrived').length;
+        members.forEach(m => {
+          const resp = responses[m.id];
+          if (!resp) {
+            unanswered.push(m);
+          } else if (resp.status === 'arrived') {
+            arrived.push({ ...m, time: resp.time || '도착' });
+          } else if (resp.status === 'attending') {
+            attending.push({ ...m, time: resp.time || '이동중' });
+          } else if (resp.status === 'absent') {
+            absent.push({ ...m, time: resp.time || '불가' });
+          }
+        });
 
-        const cardHtml = `
-          <div class="siren-blink rounded-2xl p-4 text-white shadow-xl space-y-3 border border-red-400/50 text-left">
-            <div class="flex justify-between items-start">
-              <div>
-                <span class="bg-black/40 text-yellow-300 text-[10px] font-black px-2 py-0.5 rounded-full border border-yellow-400/40">
-                  🚨 긴급 비상 출동 명령
-                </span>
-                <h3 class="text-base font-black mt-1">${emg.type}</h3>
+        detailCard.innerHTML = `
+          <div class="bg-navy-900 border border-slate-800 rounded-2xl p-4 shadow-md space-y-3.5">
+            <!-- 상황판 헤더 -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h4 class="text-xs font-black text-slate-200 tracking-tight">상황실 집결 현황 모니터링</h4>
               </div>
-              <div class="flex items-center gap-1.5">
-                ${isAdminMode ? `
-                  <button onclick="Admin.endActiveEmergency()" class="px-2.5 py-1 bg-slate-950/90 hover:bg-black rounded-lg text-xs font-black text-amber-400 border border-amber-400/50">
-                    상황해제
-                  </button>
-                ` : ''}
-                <button onclick="SoundEngine.playEmergencyAlarm()" class="px-2.5 py-1 bg-black/40 rounded-lg text-xs font-bold text-yellow-300 border border-yellow-400/30">
-                  <i class="fa-solid fa-volume-high"></i> 경보
-                </button>
+              <span class="text-[10px] text-slate-400 font-mono">발령: ${emg.createdAt || '오늘'}</span>
+            </div>
+
+            <!-- 수치 종합 대시보드 4칸 -->
+            <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+              <div class="bg-emerald-950/60 border border-emerald-800/60 p-2 rounded-xl">
+                <span class="text-[10px] text-emerald-400 block font-semibold">현장도착</span>
+                <span class="text-base font-black text-emerald-300">${arrived.length}명</span>
               </div>
-            </div>
-
-            <div class="bg-black/30 rounded-xl p-3 text-xs space-y-1.5 border border-white/10">
-              <p><span class="text-red-200 font-semibold">📍 집결장소:</span> <span class="font-bold text-white">${emg.location || '서귀포소방서'}</span></p>
-              <p><span class="text-red-200 font-semibold">⏰ 집결/복장:</span> <span>${emg.dressCode || '기동복 착용 즉시집결'}</span></p>
-              <p><span class="text-red-200 font-semibold">📝 상황내용:</span> <span>${emg.details || '상황실 지시 대기'}</span></p>
-            </div>
-
-            <div class="flex gap-2">
-              <a href="https://map.kakao.com/link/search/${encodeURIComponent(emg.location || '서귀포소방서')}" target="_blank"
-                class="flex-1 py-2 bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-black text-xs rounded-xl flex items-center justify-center gap-1 shadow">
-                <i class="fa-solid fa-location-arrow"></i> 카카오맵 길찾기
-              </a>
-              ${isAdminMode ? `
-                <button onclick="EmergencyApp.shareEmergencyToKakao()" class="py-2 px-3 bg-black/40 hover:bg-black/60 text-white font-bold text-xs rounded-xl border border-white/20">
-                  <i class="fa-solid fa-share-nodes"></i> 카톡전파
-                </button>
-              ` : ''}
-            </div>
-
-            <div class="pt-2 border-t border-white/20">
-              <p class="text-[11px] font-bold text-red-100 mb-2">대원 출동 상태 응답 (${currentUser ? currentUser.name : '대원'}):</p>
-              <div class="grid grid-cols-3 gap-2">
-                <button onclick="EmergencyApp.respond('attending')" class="py-2.5 rounded-xl font-black text-xs transition ${myStatus === 'attending' ? 'bg-white text-red-700 shadow-md ring-2 ring-yellow-400' : 'bg-red-800/80 hover:bg-red-700 text-white border border-red-400/40'}">
-                  출동 이동중 🏃
-                </button>
-                <button onclick="EmergencyApp.respond('arrived')" class="py-2.5 rounded-xl font-black text-xs transition ${myStatus === 'arrived' ? 'bg-emerald-400 text-slate-950 shadow-md ring-2 ring-white' : 'bg-emerald-800/80 hover:bg-emerald-700 text-white border border-emerald-400/40'}">
-                  현장 도착 🚒
-                </button>
-                <button onclick="EmergencyApp.respond('absent')" class="py-2.5 rounded-xl font-black text-xs transition ${myStatus === 'absent' ? 'bg-slate-300 text-slate-900 shadow-md' : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600'}">
-                  출동 불가 ❌
-                </button>
+              <div class="bg-blue-950/60 border border-blue-800/60 p-2 rounded-xl">
+                <span class="text-[10px] text-blue-400 block font-semibold">이동중</span>
+                <span class="text-base font-black text-blue-300">${attending.length}명</span>
+              </div>
+              <div class="bg-rose-950/50 border border-rose-900/50 p-2 rounded-xl">
+                <span class="text-[10px] text-rose-400 block font-semibold">출동불가</span>
+                <span class="text-base font-black text-rose-300">${absent.length}명</span>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700/60 p-2 rounded-xl">
+                <span class="text-[10px] text-slate-400 block font-semibold">미응답</span>
+                <span class="text-base font-black text-slate-300">${unanswered.length}명</span>
               </div>
             </div>
 
-            <div class="pt-2 text-[11px] text-red-100 flex justify-between font-semibold">
-              <span>동원 가능: <b class="text-white">${attendingCount}명</b></span>
-              <span>현장 도착: <b class="text-white">${arrivedCount}명</b></span>
+            <!-- 4개 그룹별 실시간 대원 명단 전광판 -->
+            <div class="space-y-2.5 pt-1 text-xs">
+              
+              <!-- 1. 현장 도착 대원 -->
+              <div class="bg-slate-950/80 p-2.5 rounded-xl border border-emerald-900/40 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-emerald-400">
+                  <span><i class="fa-solid fa-truck-fire mr-1"></i>현장 도착 완료 (${arrived.length}명)</span>
+                  <span class="text-[10px] text-slate-400 font-normal">집결 완료 대원</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${arrived.length ? arrived.map(m => `
+                    <span class="inline-flex items-center gap-1 bg-emerald-950 border border-emerald-800 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg">
+                      <span class="text-[9px] bg-emerald-900/80 text-emerald-200 px-1 rounded">${m.rank || '대원'}</span>
+                      ${m.name}
+                      <span class="text-[9px] text-emerald-400/80 font-mono">${m.time}</span>
+                    </span>
+                  `).join('') : '<span class="text-[11px] text-slate-500 py-0.5">아직 도착한 대원이 없습니다.</span>'}
+                </div>
+              </div>
+
+              <!-- 2. 출동 이동 중 대원 -->
+              <div class="bg-slate-950/80 p-2.5 rounded-xl border border-blue-900/40 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-blue-400">
+                  <span><i class="fa-solid fa-person-running mr-1"></i>출동 이동 중 (${attending.length}명)</span>
+                  <span class="text-[10px] text-slate-400 font-normal">현장 이동 진행중</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${attending.length ? attending.map(m => `
+                    <span class="inline-flex items-center gap-1 bg-blue-950 border border-blue-800 text-blue-300 text-[11px] font-bold px-2 py-1 rounded-lg">
+                      <span class="text-[9px] bg-blue-900/80 text-blue-200 px-1 rounded">${m.rank || '대원'}</span>
+                      ${m.name}
+                      <span class="text-[9px] text-blue-400/80 font-mono">${m.time}</span>
+                    </span>
+                  `).join('') : '<span class="text-[11px] text-slate-500 py-0.5">이동 중인 대원이 없습니다.</span>'}
+                </div>
+              </div>
+
+              <!-- 3. 출동 불가 대원 -->
+              <div class="bg-slate-950/80 p-2.5 rounded-xl border border-rose-900/30 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-rose-400">
+                  <span><i class="fa-solid fa-ban mr-1"></i>출동 불가 (${absent.length}명)</span>
+                  <span class="text-[10px] text-slate-400 font-normal">사유 등록자</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${absent.length ? absent.map(m => `
+                    <span class="inline-flex items-center gap-1 bg-rose-950/40 border border-rose-900/40 text-rose-300 text-[11px] px-2 py-0.5 rounded-lg">
+                      <span class="text-[9px] text-slate-400">${m.rank || '대원'}</span>
+                      ${m.name}
+                    </span>
+                  `).join('') : '<span class="text-[11px] text-slate-500 py-0.5">출동 불가 대원이 없습니다.</span>'}
+                </div>
+              </div>
+
+              <!-- 4. 미응답 대원 -->
+              <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                  <span><i class="fa-solid fa-clock mr-1"></i>미응답 대원 (${unanswered.length}명)</span>
+                  <span class="text-[10px] text-slate-500 font-normal">응답 대기중</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${unanswered.length ? unanswered.map(m => `
+                    <span class="inline-flex items-center gap-1 bg-slate-900 text-slate-400 border border-slate-800 text-[10px] px-1.5 py-0.5 rounded">
+                      ${m.name}
+                    </span>
+                  `).join('') : '<span class="text-[11px] text-emerald-400 py-0.5">전 대원이 출동 응답을 완료했습니다! 🎉</span>'}
+                </div>
+              </div>
+
             </div>
           </div>
         `;
-
-        liveContainer.innerHTML = cardHtml;
-        liveContainer.classList.remove('hidden');
-        detailCard.innerHTML = cardHtml;
       },
 
       renderPastEmergencies(list) {
@@ -1299,29 +1363,21 @@
         const uId = currentUser ? currentUser.id : "익명_1190";
         const uName = currentUser ? currentUser.name : "익명대원";
         const uRank = currentUser ? currentUser.rank : "대원";
+        const nowTime = new Date().toTimeString().slice(0, 5);
 
         const respData = {
           id: uId,
           name: uName,
           rank: uRank,
           status: statusType,
-          updatedAt: "방금 전"
+          time: nowTime
         };
 
         if (!appState.activeEmergency.responses) appState.activeEmergency.responses = {};
         appState.activeEmergency.responses[uId] = respData;
         saveLocalAppState();
+        
         this.renderActiveEmergency(appState.activeEmergency);
-
-        if (isFirebaseReady && appState.activeEmergency.id) {
-          try {
-            await updateDoc(doc(db, 'emergencies', appState.activeEmergency.id), {
-              [`responses.${uId}`]: respData
-            });
-          } catch (e) {
-            console.warn("Firestore sync skipped:", e);
-          }
-        }
         alert(`[${uName}] 대원의 출동 상태가 등록되었습니다.`);
       },
 
@@ -1338,7 +1394,7 @@
       }
     };
 
-    // ================= SCHEDULE (참여 / 대타 / 불참) =================
+    // ================= SCHEDULE SYSTEM =================
     window.ScheduleApp = {
       activeScheduleId: null,
       selectedAttendanceState: 'join',
@@ -1665,7 +1721,7 @@
       }
     };
 
-    // ================= IN-SCREEN ADMIN MODE CONTROLLER =================
+    // ================= IN-SCREEN ADMIN CONTROLLER =================
     window.Admin = {
       enableAdminMode() {
         const pin = document.getElementById('adminMasterPinInput').value.trim();
@@ -1677,7 +1733,7 @@
         sessionStorage.setItem('sgp_admin_mode', 'true');
         document.getElementById('adminMasterPinInput').value = '';
         this.applyAdminUI();
-        alert('🛠️ 화면 관리자 모드가 켜졌습니다!\n각 탭에서 출동 발령, 공지 공유, 회비 입금 확인을 바로 사용하실 수 있습니다.');
+        alert('🛠️ 화면 관리자 모드가 활성화되었습니다!');
       },
 
       exitAdminMode() {
@@ -1730,13 +1786,11 @@
           statusBadge.textContent = "일반 대원 모드";
         }
 
-        // Re-render views so admin buttons show/hide immediately
         EmergencyApp.renderActiveEmergency(appState.activeEmergency);
         ScheduleApp.renderSchedules(appState.schedules);
         Dues.renderDuesTable();
       },
 
-      // 1. Publish Emergency
       async publishEmergency() {
         const type = document.getElementById('admEmgType').value;
         const location = document.getElementById('admEmgLoc').value.trim();
@@ -1756,7 +1810,7 @@
           dressCode: dressCode || '기동복 착용 즉시집결',
           details,
           status: 'active',
-          createdAt: new Date().toISOString(),
+          createdAt: new Date().toLocaleDateString('ko-KR') + " " + new Date().toTimeString().slice(0, 5),
           createdBy: currentUser ? currentUser.name : '상황실',
           responses: {}
         };
@@ -1766,10 +1820,9 @@
         EmergencyApp.renderActiveEmergency(emgData);
         SoundEngine.playEmergencyAlarm();
 
-        alert('🚨 비상 출동 상황이 전 대원에게 발령되었습니다!');
+        alert('🚨 비상 출동 명령이 전 대원에게 즉시 발령되었습니다!');
       },
 
-      // 1-2. End Emergency
       async endActiveEmergency() {
         if (!appState.activeEmergency || appState.activeEmergency.status !== 'active') {
           alert('현재 진행 중인 비상 출동 상황이 없습니다.');
@@ -1790,7 +1843,6 @@
         alert('비상 출동 상황이 공식 해제되었습니다.');
       },
 
-      // 2. Create Notice
       async createNotice() {
         const title = document.getElementById('admNoticeTitle').value.trim();
         const isImportant = document.getElementById('admNoticeImportant').checked;
@@ -1822,7 +1874,6 @@
         alert('새 공지사항이 등록되었습니다.');
       },
 
-      // 3. Create Schedule
       async createSchedule() {
         const date = document.getElementById('admSchedDate').value;
         const title = document.getElementById('admSchedTitle').value.trim();
@@ -1854,7 +1905,6 @@
         alert('새 일정이 등록되었습니다.');
       },
 
-      // 4. Dues Form & 1-Click Instant Payment Toggle
       populateAdminDuesForm() {
         const memberSelect = document.getElementById('admDuesMemberSelect');
         const mList = appState.members || [];
@@ -1867,7 +1917,6 @@
         document.getElementById('admDuesAmount').value = "20000";
       },
 
-      // 원클릭 즉시 입금확인 / 취소 토글
       quickToggleDues(memberId) {
         const memberObj = appState.members.find(m => m.id === memberId);
         if (!memberObj) return;
@@ -1877,12 +1926,10 @@
         const todayStr = new Date().toISOString().slice(0, 10);
 
         if (existing && existing.paid) {
-          // 입금 취소 처리 -> 총잔액 차감
           const refundAmt = existing.amount || 20000;
           delete curRecords[memberId];
           appState.duesSummary.totalBalance = Math.max(0, (appState.duesSummary.totalBalance || 0) - refundAmt);
         } else {
-          // 즉시 입금 확인 처리 -> 총잔액 20,000원 자동 합산
           const payAmt = parseInt(document.getElementById('admDuesAmount')?.value || '20000');
           const payDate = document.getElementById('admDuesDate')?.value || todayStr;
           curRecords[memberId] = {
@@ -1934,7 +1981,7 @@
         Dues.renderSummary();
         Dues.renderDuesTable();
 
-        alert(`[${memberObj?.name || memberId}] 대원의 회비 ${amount.toLocaleString()}원이 입금 확인되었으며, 총 보유 잔액에 합산되었습니다!`);
+        alert(`[${memberObj?.name || memberId}] 대원의 회비 ${amount.toLocaleString()}원이 입금 처리되었습니다!`);
       },
 
       resetMockData() {
