@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>서귀포 남성직할대 의용소방대 통합관리시스템</title>
+  <title>서귀포 남성직할대 통합관리시스템</title>
 
   <!-- PWA & 메타태그 설정 (로컬 ./logo.png 연동) -->
   <meta name="theme-color" content="#030712">
@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="서귀포남성의소대">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
-  <meta property="og:title" content="서귀포 남성직할대 의용소방대">
+  <meta property="og:title" content="서귀포 남성직할대">
   <meta property="og:description" content="실시간 비상출동 소집, 일정 관리, 회비 및 대원 통합관리시스템">
   <meta property="og:image" content="./logo.png">
   <meta name="twitter:card" content="summary">
@@ -76,42 +76,41 @@
 
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 overflow-x-hidden selection:bg-red-500 selection:text-white">
 
-  <!-- ================= 최상단 고정 헤더 ================= -->
-  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-lg">
-    <div class="flex items-center space-x-3">
-      <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+  <!-- ================= 최상단 고정 헤더 (간결화 & 초록색 실시간 배지) ================= -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-3.5 py-3 flex items-center justify-between shadow-lg">
+    <div class="flex items-center space-x-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
         <img src="./logo.png" alt="대 마크" class="w-full h-full object-contain p-0.5" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/785/785116.png';">
       </div>
-      <div>
-        <div class="flex items-center space-x-1.5">
-          <span class="text-xs font-bold text-red-500 tracking-wider">제주특별자치도</span>
-          <span id="syncIndicator" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-950 text-emerald-400 border border-emerald-800">
-            <span class="w-1.5 h-1.5 mr-1 bg-emerald-400 rounded-full animate-pulse"></span>
-            <span id="syncStatusText">동기화됨</span>
-          </span>
-        </div>
-        <h1 class="text-sm font-extrabold text-white tracking-tight flex items-center">
-          서귀포 남성직할대 <span class="text-slate-400 font-normal ml-1">의용소방대</span>
+      
+      <!-- 제목 간소화 및 초록색 실시간 배지 인라인 배치 -->
+      <div class="flex items-center space-x-2 min-w-0">
+        <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">
+          서귀포 남성직할대
         </h1>
+        <span id="syncIndicator" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-950/90 text-emerald-400 border border-emerald-500/60 shadow-sm shrink-0">
+          <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-ping"></span>
+          <span id="syncStatusText">실시간</span>
+        </span>
       </div>
     </div>
 
-    <!-- 우측 대원 프로필 & 관리자 모드 토글 -->
-    <div class="flex items-center space-x-2">
-      <div id="userProfileBadge" class="hidden items-center bg-slate-800/80 border border-slate-700 rounded-full pl-2.5 pr-1 py-1 text-xs">
-        <span id="headerUserName" class="font-bold text-amber-400 mr-1.5">홍길동 대원</span>
-        <button onclick="Auth.logout()" title="로그아웃" class="w-6 h-6 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
-          <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+    <!-- 우측 대원 프로필 & 관리자 모드 버튼 -->
+    <div class="flex items-center space-x-1.5 shrink-0">
+      <div id="userProfileBadge" class="hidden items-center bg-slate-800 border border-slate-700 rounded-full pl-2.5 pr-1 py-1 text-xs">
+        <span id="headerUserName" class="font-bold text-amber-400 mr-1.5 truncate max-w-[80px]">대원</span>
+        <button onclick="Auth.logout()" title="로그아웃" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-right-from-bracket text-[9px]"></i>
         </button>
       </div>
       
-      <button id="btnLoginModal" onclick="Auth.openAuthModal()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md transition flex items-center space-x-1">
-        <i class="fa-solid fa-user-shield"></i>
+      <button id="btnLoginModal" onclick="Auth.openAuthModal()" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-md transition flex items-center space-x-1">
+        <i class="fa-solid fa-user-shield text-[11px]"></i>
         <span>대원인증</span>
       </button>
 
-      <button onclick="Admin.toggleMode()" id="adminToggleBtn" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 shadow">
-        <i class="fa-solid fa-lock text-sm"></i>
+      <button onclick="Admin.toggleMode()" id="adminToggleBtn" title="관리자 모드" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 shadow">
+        <i class="fa-solid fa-lock text-xs"></i>
       </button>
     </div>
   </header>
@@ -174,7 +173,7 @@
     </div>
   </div>
 
-  <!-- ================= 메인 뷰 컨테이너 (탭별 렌더링) ================= -->
+  <!-- ================= 메인 뷰 컨테이너 ================= -->
   <main class="max-w-md mx-auto px-4 py-4 space-y-5">
 
     <!-- 1. [상황실] 탭 콘텐츠 -->
@@ -233,10 +232,10 @@
       <div id="situationRosterCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center space-x-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
-            <h3 class="font-extrabold text-sm text-white">실시간 대원 출동/응답 집계</h3>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h3 class="font-extrabold text-sm text-white">실시간 출동 현황판</h3>
           </div>
-          <span id="emgStatusTimestamp" class="text-[11px] text-slate-400 font-medium">실시간 동기화중</span>
+          <span id="emgStatusTimestamp" class="text-[11px] text-emerald-400 font-bold">실시간 동기화중</span>
         </div>
 
         <!-- 4개 범주 현황 요약 카드 -->
@@ -265,7 +264,7 @@
         </div>
       </div>
 
-      <!-- 공지사항 및 지시사항 위젯 -->
+      <!-- 공지사항 위젯 -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2.5">
           <h3 class="font-extrabold text-sm text-white flex items-center">
@@ -304,7 +303,6 @@
 
     <!-- 3. [회비 및 결산] 탭 콘텐츠 -->
     <section id="tab-dues" class="hidden space-y-4">
-      <!-- 회비 요약 카드 -->
       <div class="bg-gradient-to-br from-slate-900 to-navy-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold text-slate-400">의용소방대 총 잔액</span>
@@ -329,7 +327,6 @@
         </div>
       </div>
 
-      <!-- 대원별 납부 현황 명부 -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-extrabold text-sm text-white flex items-center">
@@ -351,7 +348,7 @@
             <h3 class="font-extrabold text-sm text-white flex items-center">
               <i class="fa-solid fa-users-gear text-indigo-400 mr-2"></i>대원 명부 및 직책 관리
             </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">총원 <span id="totalMemberCount" class="font-bold text-white">20</span>명 (서귀포 남성직할대)</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">총원 <span id="totalMemberCount" class="font-bold text-white">20</span>명</p>
           </div>
           <button id="btnAdminAddMember" onclick="Admin.openAddMemberModal()" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow">
             + 대원등록
@@ -369,11 +366,11 @@
           <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>데이터 관리 및 초기화 (마스터)
         </h4>
         <p class="text-slate-400 text-[11px] mb-3">
-          테스트용으로 작성된 긴급출동, 일정, 응답 데이터를 초기화하고 기본 샘플 데이터 상태로 복구합니다.
+          출동 상황과 테스트 일정을 비우고 모든 대원의 화면을 깨끗한 대기 상태로 리셋합니다. (실제 등록된 대원 명부는 안전하게 유지됩니다)
         </p>
         <button onclick="Admin.resetAllData()" class="w-full py-2.5 rounded-xl bg-red-950 hover:bg-red-900 border border-red-700 text-red-200 font-extrabold flex items-center justify-center space-x-1.5 transition">
           <i class="fa-solid fa-rotate-left"></i>
-          <span>모든 테스트 데이터 초기화 (기본값 복원)</span>
+          <span>모든 출동·일정 데이터 초기화 (클린 상태 전파)</span>
         </button>
       </div>
     </section>
@@ -400,7 +397,7 @@
     </button>
   </nav>
 
-  <!-- ================= 모달 1: 대원 인증 (로그인/가입) ================= -->
+  <!-- ================= 모달 1: 대원 인증 ================= -->
   <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -526,8 +523,7 @@
       getFirestore, 
       doc, 
       setDoc, 
-      onSnapshot, 
-      getDoc 
+      onSnapshot 
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     // 시스템 상수
@@ -546,22 +542,16 @@
       "대원": 5
     };
 
-    // 초기 표준 샘플 데이터
+    // 초기 표준 데이터
     const initialSampleState = {
       activeEmergency: {
-        active: true,
-        type: "화재진압",
-        title: "서귀포시 서귀동 상가 건물 2층 화재 발생",
-        location: "서귀포시 중앙로 123번길 4",
-        desc: "선착대 요청. 전 대원 개인안전장구 착용 후 즉시 현장 집결 바람.",
-        timestamp: "14:25 발령",
-        responses: {
-          "m01": "arrived",
-          "m02": "arrived",
-          "m03": "moving",
-          "m04": "moving",
-          "m05": "unavailable"
-        }
+        active: false,
+        type: "",
+        title: "",
+        location: "",
+        desc: "",
+        timestamp: "",
+        responses: {}
       },
       members: [
         { id: "m01", name: "강대장", rank: "대장", phone: "010-1234-5678", paid: true, paidDate: "2025-02-01" },
@@ -576,25 +566,20 @@
       schedules: [
         {
           id: "s01",
-          title: "2월 정기 소방 야간 기동순찰",
+          title: "소방 야간 기동순찰 및 예방점검",
           date: "2025-02-28 (금) 19:30",
           location: "서귀포소방서 직할대 청사",
-          desc: "의용소방대 기동순찰차량 2대 운영 및 전통시장 화재예방 점검",
-          attendees: {
-            "m01": { type: "join" },
-            "m02": { type: "join" },
-            "m04": { type: "sub", subFor: "m03" },
-            "m05": { type: "absent", reason: "야간근무" }
-          }
+          desc: "의용소방대 기동순찰차량 운영 및 관내 전통시장 화재예방 점검",
+          attendees: {}
         }
       ],
       notices: [
         {
           id: "n01",
-          title: "2025년도 신임 대원 피복 지급 및 안전장구 점검",
-          date: "2025-02-15",
+          title: "서귀포 남성직할대 의용소방대 통합시스템 운영 안내",
+          date: new Date().toISOString().slice(0, 10),
           author: "대장",
-          content: "개인 방화복, 헬멧 및 기동복 치수 확인 후 서무반장에게 전달 바랍니다."
+          content: "본 시스템은 실시간 긴급출동 소집 및 대원 현황 관리를 위한 공식 시스템입니다."
         }
       ],
       duesSummary: {
@@ -652,9 +637,9 @@
           const app = initializeApp(firebaseConfig);
           db = getFirestore(app);
           isFirebaseActive = true;
-          document.getElementById('syncStatusText').textContent = "실시간 서버 연동";
+          document.getElementById('syncStatusText').textContent = "실시간";
 
-          // 실시간 Firestore 구독
+          // Firestore 실시간 리스너
           const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
           onSnapshot(stateDocRef, (snap) => {
             if (snap.exists()) {
@@ -662,21 +647,20 @@
               localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
               App.renderAll();
             } else {
-              // 최초 클라우드 업로드
               setDoc(stateDocRef, appState);
             }
           }, (err) => {
-            console.warn("Firestore 구독 오류, 로컬 모드로 전환:", err);
+            console.warn("Firestore 구독 실패, 로컬 모드로 전환:", err);
             isFirebaseActive = false;
-            document.getElementById('syncStatusText').textContent = "오프라인/로컬";
+            document.getElementById('syncStatusText').textContent = "오프라인";
           });
         } catch(err) {
-          console.warn("Firebase 초기화 실패, 로컬 스토리지 사용:", err);
+          console.warn("Firebase 초기화 에러:", err);
           isFirebaseActive = false;
-          document.getElementById('syncStatusText').textContent = "로컬 모드";
+          document.getElementById('syncStatusText').textContent = "로컬";
         }
       } else {
-        document.getElementById('syncStatusText').textContent = "로컬 모드 (키 미입력)";
+        document.getElementById('syncStatusText').textContent = "실시간(로컬)";
       }
     }
 
@@ -688,7 +672,7 @@
           const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
           await setDoc(stateDocRef, appState);
         } catch(e) {
-          console.error("Firestore 동기화 오류:", e);
+          console.error("Firestore 저장 실패:", e);
         }
       }
       App.renderAll();
@@ -800,7 +784,6 @@
           const mapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(emg.location)}`;
           document.getElementById('emgKakaoMapBtn').href = mapUrl;
 
-          // 내 응답 상태 표시
           const myStatusSpan = document.getElementById('myCurrentEmgStatus');
           if (currentUser && emg.responses && emg.responses[currentUser.id]) {
             const st = emg.responses[currentUser.id];
@@ -828,7 +811,6 @@
         let unavailable = [];
         let noResponse = [];
 
-        // 정렬: 대장 > 부대장 > 부장 > 반장 > 대원
         const sortedMembers = [...appState.members].sort((a,b) => (RANK_WEIGHT[a.rank] || 99) - (RANK_WEIGHT[b.rank] || 99));
 
         sortedMembers.forEach(m => {
@@ -846,7 +828,6 @@
 
         const container = document.getElementById('tacticalRosterContainer');
         container.innerHTML = `
-          <!-- 현장도착 그룹 -->
           <div class="p-2.5 rounded-xl bg-slate-950 border border-emerald-900/40">
             <div class="text-emerald-400 font-bold mb-1.5 flex items-center justify-between">
               <span><i class="fa-solid fa-location-crosshairs mr-1"></i>현장도착 (${arrived.length}명)</span>
@@ -860,7 +841,6 @@
             </div>
           </div>
 
-          <!-- 출동 이동중 그룹 -->
           <div class="p-2.5 rounded-xl bg-slate-950 border border-blue-900/40">
             <div class="text-blue-400 font-bold mb-1.5 flex items-center justify-between">
               <span><i class="fa-solid fa-car-side mr-1"></i>출동 이동중 (${moving.length}명)</span>
@@ -874,7 +854,6 @@
             </div>
           </div>
 
-          <!-- 출동 불가 / 미응답 목록 -->
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
               <div class="text-slate-400 font-bold mb-1">불가 (${unavailable.length}명)</div>
@@ -884,7 +863,7 @@
             </div>
             <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
               <div class="text-amber-400 font-bold mb-1">미응답 (${noResponse.length}명)</div>
-              <div class="text-[11px] text-slate-400 truncate">
+              <div class="text-[11px] text-amber-300 font-semibold truncate">
                 ${noResponse.map(m => `${m.name}`).join(', ') || '전원 응답완료'}
               </div>
             </div>
@@ -1012,14 +991,12 @@
                 <div><i class="fa-solid fa-circle-info w-4 text-slate-500"></i>내용: ${sch.desc}</div>
               </div>
 
-              <!-- 출결 집계 요약 -->
               <div class="flex items-center space-x-3 text-[11px] font-bold text-slate-300">
                 <span class="text-emerald-400">참석 ${joinCount}명</span>
                 <span class="text-blue-400">대타 ${subCount}명</span>
                 <span class="text-slate-400">불참 ${absentCount}명</span>
               </div>
 
-              <!-- 대원 출결 등록 버튼 -->
               <div class="pt-2 border-t border-slate-800 grid grid-cols-3 gap-1.5">
                 <button onclick="ScheduleApp.submitAttendance('${sch.id}', 'join')" class="py-1.5 rounded-lg ${myAtt === 'join' ? 'bg-emerald-600 text-white font-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'} font-bold text-[11px] transition">
                   <i class="fa-solid fa-check mr-1"></i>정규참석
@@ -1099,7 +1076,6 @@
         m.paid = !m.paid;
         m.paidDate = m.paid ? new Date().toISOString().slice(0,10) : null;
 
-        // 잔액 자동 연동 (월 20,000원)
         if (m.paid) {
           appState.duesSummary.totalBalance += (appState.duesSummary.monthlyDues || 20000);
         } else {
@@ -1113,7 +1089,7 @@
         const now = new Date();
         const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
         
-        let csvContent = "\uFEFF"; // UTF-8 BOM
+        let csvContent = "\uFEFF";
         csvContent += `서귀포 남성직할대 의용소방대 회비 현황 (${ymd})\n`;
         csvContent += `총 잔액,${appState.duesSummary.totalBalance}원\n\n`;
         csvContent += `계급,성명,연락처,납부여부,납부일자\n`;
@@ -1195,10 +1171,8 @@
           return;
         }
 
-        // 명부 확인 또는 자동 매칭
         let member = appState.members.find(m => m.name === name && m.phone.endsWith(p4));
         if (!member) {
-          // 신규 대원 임시 등록
           member = {
             id: 'm_' + Date.now(),
             name,
@@ -1323,22 +1297,23 @@
           syncState();
         }
       },
-            resetAllData() {
+
+      // 완전 클린 대기 상태로 초기화 (가짜 출동 즉시 제거)
+      resetAllData() {
         if (!isAdminMode) return;
         if (confirm("⚠️ 모든 출동 및 테스트 기록을 초기화하시겠습니까?\n(모든 대원의 화면에서도 출동 상황이 즉시 종료되고 깨끗하게 비워집니다)")) {
-          // 깨끗한 실제 운영용 클린 상태
           appState = {
             activeEmergency: {
-              active: false, // 출동 발령 없음(종료 상태)
+              active: false,
               type: "",
               title: "",
               location: "",
               desc: "",
               timestamp: "",
-              responses: {}  // 응답 내역 완전 비움
+              responses: {}
             },
-            members: appState.members || [], // 기존 등록된 대원 명부는 보존
-            schedules: [], // 테스트 일정 비움
+            members: appState.members || [],
+            schedules: [],
             notices: [
               {
                 id: "n_init",
@@ -1354,11 +1329,11 @@
             }
           };
 
-          // 클라우드 서버 및 모든 대원 폰에 즉각 전파
           syncState();
           alert("✅ 모든 대원의 화면이 깨끗한 대기 상태로 초기화되었습니다.");
         }
       },
+
       openNoticeModal() {
         const title = prompt("공지사항 제목을 입력하세요:");
         if (!title) return;
