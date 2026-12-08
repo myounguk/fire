@@ -797,8 +797,17 @@
       }
     };
 
-    let appState = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || initialSampleState;
-    let currentUser = JSON.parse(localStorage.getItem(LOCAL_USER_KEY)) || null;
+    function safeParse(raw, fallback) {
+      if (!raw) return fallback;
+      try {
+        return JSON.parse(raw) || fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    let appState = safeParse(localStorage.getItem(LOCAL_STORAGE_KEY), initialSampleState);
+    let currentUser = safeParse(localStorage.getItem(LOCAL_USER_KEY), null);
     let isAdminMode = sessionStorage.getItem("sgp_admin_mode") === "true";
     let db = null;
     let isFirebaseActive = false;
@@ -1112,10 +1121,9 @@
       }
     };
 
-        window.ScheduleApp = {
-      expandedSchedules: new Set(), // 열려있는 일정 ID 저장
+    window.ScheduleApp = {
+      expandedSchedules: new Set(),
 
-      // [참여 명단 펼치기 / 접기 토글]
       toggleAttendees(schId) {
         if (this.expandedSchedules.has(schId)) {
           this.expandedSchedules.delete(schId);
@@ -1182,7 +1190,6 @@
                 <div class="flex items-center gap-1.5"><i class="fa-solid fa-circle-info w-3.5 text-slate-500 text-center"></i><span>내용: ${sch.desc || '세부 내용 없음'}</span></div>
               </div>
 
-              <!-- 클릭하여 누가 오는지 확인하는 토글 버튼 -->
               <button type="button" onclick="ScheduleApp.toggleAttendees('${sch.id}')" 
                       class="w-full flex items-center justify-between p-2.5 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-xl text-xs transition active:scale-[0.98]">
                 <div class="flex items-center gap-2.5 font-bold text-[11px]">
@@ -1196,10 +1203,8 @@
                 </div>
               </button>
 
-              <!-- 펼쳐지는 대원 명단 영역 -->
               ${isExpanded ? `
                 <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800 space-y-2.5 text-xs">
-                  <!-- 참석 명단 -->
                   <div>
                     <div class="text-[11px] font-bold text-emerald-400 mb-1 flex items-center gap-1">
                       <i class="fa-solid fa-user-check text-[10px]"></i> 정규 참석 대원 (${attendList.length}명)
@@ -1215,7 +1220,6 @@
                     ` : `<p class="text-[10px] text-slate-500 pl-1">참석 등록 대원이 없습니다.</p>`}
                   </div>
 
-                  <!-- 대타 명단 -->
                   ${subList.length > 0 ? `
                     <div class="pt-2 border-t border-slate-800">
                       <div class="text-[11px] font-bold text-blue-400 mb-1 flex items-center gap-1">
@@ -1231,7 +1235,6 @@
                     </div>
                   ` : ''}
 
-                  <!-- 불참 명단 -->
                   ${absentList.length > 0 ? `
                     <div class="pt-2 border-t border-slate-800">
                       <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
@@ -1249,7 +1252,6 @@
                 </div>
               ` : ''}
 
-              <!-- 응답 버튼 -->
               <div class="pt-1 border-t border-slate-800/80 grid grid-cols-3 gap-1.5">
                 <button onclick="ScheduleApp.submitAttendance('${sch.id}', 'join')" 
                         class="py-2 rounded-xl ${myAtt === 'join' || myAtt === 'attend' ? 'bg-emerald-600 text-white font-black shadow-md shadow-emerald-900/50 ring-1 ring-emerald-400' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'} font-bold text-[11px] transition active:scale-95 flex items-center justify-center gap-1">
@@ -1297,88 +1299,6 @@
         syncState();
       },
 
-      deleteSchedule(scheduleId) {
-        if (!isAdminMode) return;
-        const sch = appState.schedules.find(s => s.id === scheduleId);
-        const title = sch ? `[${sch.title}]` : "해당";
-        if (confirm(`${title} 일정을 정말 삭제하시겠습니까?`)) {
-          appState.schedules = appState.schedules.filter(s => s.id !== scheduleId);
-          syncState();
-          alert("일정이 삭제되었습니다.");
-        }
-      }
-    };
-    
-      render() {
-        const container = document.getElementById('scheduleListContainer');
-        if (!appState.schedules || appState.schedules.length === 0) {
-          container.innerHTML = '<p class="text-xs text-slate-500 py-3 text-center">등록된 일정이 없습니다.</p>';
-          return;
-        }
-        container.innerHTML = appState.schedules.map(sch => {
-          const attendees = sch.attendees || {};
-          let joinCount = 0;
-          let subCount = 0;
-          let absentCount = 0;
-          Object.values(attendees).forEach(a => {
-            if (a.type === 'join') joinCount++;
-            else if (a.type === 'sub') subCount++;
-            else if (a.type === 'absent') absentCount++;
-          });
-          const myAtt = (currentUser && attendees[currentUser.id]) ? attendees[currentUser.id].type : null;
-          return `
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
-              <div class="flex items-start justify-between">
-                <div>
-                  <span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800 text-[10px] font-bold">훈련/활동</span>
-                  <h4 class="text-sm font-extrabold text-white mt-1">${sch.title}</h4>
-                </div>
-                <div class="text-right flex items-center space-x-2">
-                  <span class="text-[11px] font-bold text-amber-400">${sch.date}</span>
-                  ${isAdminMode ? `
-                    <button onclick="ScheduleApp.deleteSchedule('${sch.id}')" title="일정 삭제" class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95 shadow">
-                      <i class="fa-solid fa-trash-can text-[10px]"></i>
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
-              <div class="text-slate-400 text-[11px] space-y-0.5 bg-slate-900/60 p-2 rounded-lg">
-                <div><i class="fa-solid fa-location-dot w-4 text-slate-500"></i>장소: ${sch.location}</div>
-                <div><i class="fa-solid fa-circle-info w-4 text-slate-500"></i>내용: ${sch.desc || '세부 내용 없음'}</div>
-              </div>
-              <div class="flex items-center space-x-3 text-[11px] font-bold text-slate-300">
-                <span class="text-emerald-400">참석 ${joinCount}명</span>
-                <span class="text-blue-400">대타 ${subCount}명</span>
-                <span class="text-slate-400">불참 ${absentCount}명</span>
-              </div>
-              <div class="pt-2 border-t border-slate-800 grid grid-cols-3 gap-1.5">
-                <button onclick="ScheduleApp.submitAttendance('${sch.id}', 'join')" class="py-1.5 rounded-lg ${myAtt === 'join' ? 'bg-emerald-600 text-white font-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'} font-bold text-[11px] transition">
-                  <i class="fa-solid fa-check mr-1"></i>정규참석
-                </button>
-                <button onclick="ScheduleApp.submitAttendance('${sch.id}', 'sub')" class="py-1.5 rounded-lg ${myAtt === 'sub' ? 'bg-blue-600 text-white font-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'} font-bold text-[11px] transition">
-                  <i class="fa-solid fa-user-group mr-1"></i>대타참석
-                </button>
-                <button onclick="ScheduleApp.submitAttendance('${sch.id}', 'absent')" class="py-1.5 rounded-lg ${myAtt === 'absent' ? 'bg-red-950 text-red-300 border border-red-800 font-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'} font-bold text-[11px] transition">
-                  <i class="fa-solid fa-xmark mr-1"></i>불참
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-        
-      },
-      submitAttendance(scheduleId, type) {
-        if (!currentUser) {
-          alert("출결 등록은 '대원인증(로그인)' 후 가능합니다.");
-          Auth.openAuthModal();
-          return;
-        }
-        const sch = appState.schedules.find(s => s.id === scheduleId);
-        if (!sch) return;
-        if (!sch.attendees) sch.attendees = {};
-        sch.attendees[currentUser.id] = { type };
-        syncState();
-      },
       deleteSchedule(scheduleId) {
         if (!isAdminMode) return;
         const sch = appState.schedules.find(s => s.id === scheduleId);
