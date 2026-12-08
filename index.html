@@ -441,11 +441,9 @@
           <label class="block text-slate-300 font-bold mb-1">대원 성명</label>
           <input type="text" id="authInputName" placeholder="예: 홍길동" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
         </div>
-        <div>
-          <label class="block text-slate-300 font-bold mb-1">연락처 뒷 4자리</label>
-         <div>
-  <label class="block text-slate-300 font-bold mb-1">연락처</label>
-  <input type="tel" id="editMemberPhone" maxlength="13" oninput="formatPhoneNumber(this)" placeholder="010-0000-0000" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-indigo-500 focus:outline-none">
+       <div>
+  <label class="block text-slate-300 font-bold mb-1">연락처 (뒷 4자리 또는 전체 번호)</label>
+  <input type="tel" maxlength="13" id="authInputPhone4" placeholder="예: 0966 또는 010-2103-0966" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
 </div>
       
         <div>
@@ -1223,31 +1221,48 @@ window.formatPhoneNumber = function(input) {
         document.getElementById('authInputCode').value = "";
         this.openAuthModal();
       },
-      submitAuth() {
+            submitAuth() {
         const name = document.getElementById('authInputName').value.trim();
-        const p4 = document.getElementById('authInputPhone4').value.trim();
+        const rawPhone = document.getElementById('authInputPhone4').value.trim();
         const code = document.getElementById('authInputCode').value.trim();
-        if (!name || !p4) {
-          alert("성명과 연락처 뒷 4자리를 입력하세요.");
+        
+        // 하이픈, 공백을 모두 제거한 순수 숫자만 추출
+        const cleanPhone = rawPhone.replace(/[^0-9]/g, '');
+        const p4 = cleanPhone.slice(-4); // 뒤에서 4자리만 자동 추출
+
+        if (!name || p4.length < 4) {
+          alert("성명과 연락처(뒷 4자리 이상)를 정확히 입력하세요.");
           return;
         }
         if (code !== TEAM_JOIN_CODE) {
           alert("의용소방대 가입코드가 올바르지 않습니다. (기본: 1190)");
           return;
         }
-        let member = appState.members.find(m => m.name === name && m.phone.endsWith(p4));
+
+        // 기존 등록 대원 중 이름과 '숫자 뒷 4자리'가 일치하는지 대조
+        let member = appState.members.find(m => {
+          const mClean = (m.phone || '').replace(/[^0-9]/g, '');
+          return m.name.trim() === name && mClean.endsWith(p4);
+        });
+
+        // 명부에 아직 없다면 전체 번호 또는 자동 포맷으로 신규 등록
         if (!member) {
+          let fullPhone = cleanPhone.length === 11
+            ? `${cleanPhone.slice(0,3)}-${cleanPhone.slice(3,7)}-${cleanPhone.slice(7)}`
+            : `010-2103-${p4}`;
+
           member = {
             id: 'm_' + Date.now(),
             name,
             rank: '대원',
-            phone: `010-0000-${p4}`,
+            phone: fullPhone,
             paid: false,
             paidDate: null
           };
           appState.members.push(member);
           syncState();
         }
+
         currentUser = member;
         localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
         this.closeAuthModal();
