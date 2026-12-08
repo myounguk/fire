@@ -936,12 +936,15 @@
     window.App = {
       currentTab: 'situation',
       init() {
-        currentUser = loadPersistedUser();
-        initFirebase();
-        this.updateUserUI();
-        this.checkInitialLanding();
-        syncState();
-      },
+  currentUser = loadPersistedUser();
+  initFirebase();
+  this.updateUserUI();
+  this.checkInitialLanding();
+
+  // 앱을 열 때 로컬 기본값을 Firebase에 올리지 않습니다.
+  // 실제 데이터는 initFirebase()의 onSnapshot에서 불러옵니다.
+  this.renderAll();
+},
       checkInitialLanding() {
         const landing = document.getElementById('firstLandingScreen');
         const authModal = document.getElementById('modalAuth');
