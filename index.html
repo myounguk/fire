@@ -1323,12 +1323,40 @@
           syncState();
         }
       },
-      resetAllData() {
+            resetAllData() {
         if (!isAdminMode) return;
-        if (confirm("⚠️ 모든 테스트 출동, 일정, 응답 기록을 초기화하고 기본 샘플 데이터로 복구하시겠습니까?")) {
-          appState = JSON.parse(JSON.stringify(initialSampleState));
+        if (confirm("⚠️ 모든 출동 및 테스트 기록을 초기화하시겠습니까?\n(모든 대원의 화면에서도 출동 상황이 즉시 종료되고 깨끗하게 비워집니다)")) {
+          // 깨끗한 실제 운영용 클린 상태
+          appState = {
+            activeEmergency: {
+              active: false, // 출동 발령 없음(종료 상태)
+              type: "",
+              title: "",
+              location: "",
+              desc: "",
+              timestamp: "",
+              responses: {}  // 응답 내역 완전 비움
+            },
+            members: appState.members || [], // 기존 등록된 대원 명부는 보존
+            schedules: [], // 테스트 일정 비움
+            notices: [
+              {
+                id: "n_init",
+                title: "서귀포 남성직할대 의용소방대 통합시스템 운영 안내",
+                date: new Date().toISOString().slice(0, 10),
+                author: "대장",
+                content: "본 시스템은 실시간 긴급출동 소집 및 대원 현황 관리를 위한 공식 시스템입니다."
+              }
+            ],
+            duesSummary: {
+              totalBalance: appState.duesSummary?.totalBalance || 0,
+              monthlyDues: 20000
+            }
+          };
+
+          // 클라우드 서버 및 모든 대원 폰에 즉각 전파
           syncState();
-          alert("데이터가 깨끗한 초기 상태로 복구되었습니다.");
+          alert("✅ 모든 대원의 화면이 깨끗한 대기 상태로 초기화되었습니다.");
         }
       },
       openNoticeModal() {
