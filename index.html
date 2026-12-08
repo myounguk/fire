@@ -4,22 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>서귀포 남성직할대 통합관리시스템</title>
-  <!-- PWA & 메타태그 설정 (로컬 ./logo.png 연동) -->
-  <meta name="theme-color" content="#030712">
+  
+  <!-- PWA & 메타태그 설정 -->
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="서귀포남성의소대">
+  <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
   <meta property="og:title" content="서귀포 남성직할대">
   <meta property="og:description" content="실시간 비상출동 소집, 일정 관리, 회비 및 대원 통합관리시스템">
   <meta property="og:image" content="./logo.png">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:image" content="./logo.png">
-      <!-- 안드로이드 PWA 설치 연동 메타 태그 -->
-  <link rel="manifest" href="./manifest.json">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f172a">
+
   <!-- Tailwind CSS & FontAwesome -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -81,7 +79,23 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 overflow-x-hidden selection:bg-red-500 selection:text-white">
   
-  <!-- ================= 최상단 완벽 고정 헤더 (아이폰 노치/다이내믹 아일랜드 Safe Area 완벽 대응) ================= -->
+  <!-- 안드로이드 전용 정식 앱 설치 배너 -->
+  <div id="pwaInstallBanner" class="hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-4 py-2.5 shadow-xl flex items-center justify-between">
+    <div class="flex items-center space-x-2.5">
+      <i class="fa-solid fa-mobile-screen-button text-base"></i>
+      <span class="text-xs sm:text-sm font-bold">홈 화면에 전용 앱으로 설치하기</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <button id="pwaInstallBtn" class="bg-white text-orange-600 font-extrabold text-xs px-3 py-1.5 rounded-lg shadow active:scale-95 transition">
+        앱 설치
+      </button>
+      <button id="pwaCloseBtn" class="text-white/80 hover:text-white text-xs p-1">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 최상단 고정 헤더 ================= -->
   <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 pb-2.5 flex items-center justify-between shadow-lg"
           style="padding-top: max(env(safe-area-inset-top), 12px);">
     <!-- 좌측 로고 및 대 명칭 -->
@@ -101,7 +115,7 @@
       </div>
     </div>
     
-    <!-- 우측 대원 프로필 / 로그인 / 관리자 모드 버튼 (줄바꿈 방지 shrink-0 nowrap) -->
+    <!-- 우측 대원 프로필 / 로그인 / 관리자 모드 버튼 -->
     <div class="flex items-center space-x-1.5 shrink-0 whitespace-nowrap pl-1">
       <div id="userProfileBadge" class="hidden items-center bg-slate-800 border border-slate-700 rounded-full pl-2 pr-1 py-0.5 text-xs">
         <span id="headerUserName" class="font-bold text-amber-400 mr-1 text-[11px] truncate max-w-[85px]">대원</span>
@@ -119,31 +133,14 @@
         <i class="fa-solid fa-lock text-xs"></i>
       </button>
     </div>
-      <!-- 안드로이드 전용 정식 앱 설치 배너 -->
-  <div id="pwaInstallBanner" class="hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-4 py-2.5 shadow-xl flex items-center justify-between">
-    <div class="flex items-center space-x-2.5">
-      <i class="fa-solid fa-mobile-screen-button text-base"></i>
-      <span class="text-xs sm:text-sm font-bold">홈 화면에 전용 앱으로 설치하기</span>
-    </div>
-    <div class="flex items-center space-x-2">
-      <button id="pwaInstallBtn" class="bg-white text-orange-600 font-extrabold text-xs px-3 py-1.5 rounded-lg shadow active:scale-95 transition">
-        앱 설치
-      </button>
-      <button id="pwaCloseBtn" class="text-white/80 hover:text-white text-xs p-1">
-        <i class="fa-solid fa-xmark text-sm"></i>
-      </button>
-    </div>
-  </div>
   </header>
 
-  <!-- 헤더 고정 높이만큼 본문을 밀어주는 완충 영역 (아이폰 노치 높이 자동 가산) -->
+  <!-- 헤더 공간 확보용 스페이서 -->
   <div style="height: calc(env(safe-area-inset-top, 0px) + 54px);"></div>
 
   <!-- ================= 링크 접속 시 첫 화면 (로고 & 가입번호 1190) ================= -->
   <div id="firstLandingScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between items-center p-6 text-center overflow-y-auto">
-    <div class="w-full pt-6 flex justify-end">
-    </div>
-    <!-- 중앙 로고 및 대 명칭 -->
+    <div class="w-full pt-6 flex justify-end"></div>
     <div class="my-auto max-w-xs w-full flex flex-col items-center">
       <div class="w-28 h-28 rounded-3xl bg-slate-900 border-2 border-red-600/70 shadow-2xl shadow-red-950/60 flex items-center justify-center p-3 mb-5 animate-pulse-fast">
         <img src="./logo.png" alt="대 마크" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/785/785116.png';">
@@ -158,6 +155,7 @@
       <p class="text-xs text-slate-400 mb-6">
         현장 긴급출동 소집 및 대원 통합관리시스템
       </p>
+      
       <!-- 가입번호 1190 강조 카드 -->
       <div class="w-full bg-gradient-to-br from-slate-900 to-navy-900 border-2 border-amber-500/60 rounded-2xl p-4 shadow-xl mb-6">
         <div class="text-xs font-bold text-slate-300 mb-1 flex items-center justify-center">
@@ -170,13 +168,12 @@
           처음 접속 시 위 4자리 번호를 입력하세요
         </div>
       </div>
-      <!-- 대원 인증 시작 버튼 -->
+
       <button onclick="Auth.startFromLanding()" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 active:bg-red-700 text-white font-black text-sm shadow-xl shadow-red-900/50 flex items-center justify-center space-x-2 transition active:scale-95">
         <i class="fa-solid fa-user-shield"></i>
         <span>대원 인증 및 시작하기</span>
       </button>
     </div>
-    <!-- 하단 카피라이트 -->
     <div class="w-full pb-2 text-[11px] text-slate-500">
       제주특별자치도 서귀포 남성직할 의용소방대
     </div>
@@ -208,12 +205,14 @@
           선착대 요청. 전 대원 개인안전장구 착용 후 즉시 현장 집결 바람.
         </p>
       </div>
+      
       <!-- 카카오맵 바로가기 버튼 -->
       <a id="emgKakaoMapBtn" href="#" target="_blank" class="w-full mb-3 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center space-x-2 shadow-lg transition active:scale-98">
         <i class="fa-solid fa-map-location-dot"></i>
         <span>카카오맵 현장 내비게이션 바로가기</span>
       </a>
-      <!-- 1-클릭 출동 응답 버튼 (대원 전용) -->
+
+      <!-- 출동 응답 버튼 -->
       <div class="pt-2 border-t border-red-800/80">
         <p class="text-[11px] text-red-200 font-bold mb-1.5 flex items-center justify-between">
           <span><i class="fa-solid fa-hand-fist mr-1"></i>내 출동 상태 응답하기:</span>
@@ -239,6 +238,7 @@
 
   <!-- ================= 메인 뷰 컨테이너 ================= -->
   <main class="max-w-md mx-auto px-4 py-4 space-y-5">
+    
     <!-- 1. [상황실] 탭 콘텐츠 -->
     <section id="tab-situation" class="space-y-4">
       <div id="adminEmergencyIssuer" class="hidden bg-slate-900 border border-red-900/60 rounded-2xl p-4 shadow-xl">
@@ -285,7 +285,7 @@
         </form>
       </div>
 
-      <!-- 평상시 대기 안내 카드 (출동 상황이 없을 때 표시) -->
+      <!-- 평상시 대기 안내 카드 -->
       <div id="standbyStatusCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-center">
         <div class="w-12 h-12 rounded-2xl bg-emerald-950/80 border border-emerald-800/80 flex items-center justify-center mx-auto mb-3 text-emerald-400 text-xl shadow-inner">
           <i class="fa-solid fa-shield-halved"></i>
@@ -294,7 +294,7 @@
         <p class="text-xs text-slate-400 mt-1">서귀포 남성직할대 상황실 정상 대기 중</p>
       </div>
 
-      <!-- 실시간 출동 집계 현황판 (긴급출동 발령 시에만 자동 표시) -->
+      <!-- 실시간 출동 집계 현황판 -->
       <div id="situationRosterCard" class="hidden bg-slate-900 border border-red-900/60 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center space-x-2">
@@ -321,81 +321,8 @@
             <div id="countNoResponse" class="text-lg font-black text-amber-300 mt-0.5">0</div>
           </div>
         </div>
-        <div id="tacticalRosterContainer" class="space-y-3 text-xs">
-          <!-- JS 렌더링 영역 -->
-        </div>
+        <div id="tacticalRosterContainer" class="space-y-3 text-xs"></div>
       </div>
-  <!-- 5. 대원 상세 정보 열람 및 개인정보 수정 모달 -->
-  <div id="memberDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <div class="flex items-center space-x-2">
-          <div class="w-8 h-8 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold text-xs">
-            <i class="fa-solid fa-id-card"></i>
-          </div>
-          <div>
-            <h3 id="detailModalTitle" class="text-sm font-extrabold text-white">대원 정보</h3>
-            <p id="detailEditBadge" class="text-[10px] text-slate-400">정보를 확인합니다</p>
-          </div>
-        </div>
-        <button onclick="EmergencyApp.closeModal('memberDetailModal')" class="text-slate-400 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <!-- 입력/열람 폼 -->
-      <div class="space-y-3">
-        <input type="hidden" id="detailMemberId">
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">성명</label>
-          <input type="text" id="detailMemName" disabled
-                 class="w-full bg-slate-800/60 border border-slate-700 text-slate-300 rounded-xl px-3.5 py-2 text-xs font-bold focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">직책</label>
-          <select id="detailMemRole" 
-                  class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 disabled:bg-slate-800/60 disabled:text-slate-400">
-            <option value="대원">대원</option>
-            <option value="반장">반장</option>
-            <option value="부장">부장</option>
-            <option value="총무">총무</option>
-            <option value="부대장">부대장</option>
-            <option value="대장">대장</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">연락처</label>
-          <input type="tel" id="detailMemPhone" oninput="window.formatPhoneNumber(this)" maxlength="13" placeholder="010-0000-0000"
-                 class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-orange-500 disabled:bg-slate-800/60 disabled:text-slate-400 font-mono">
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">주소</label>
-          <input type="text" id="detailMemAddress" placeholder="예: 서귀포시 서홍동 123-4"
-                 class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-orange-500 disabled:bg-slate-800/60 disabled:text-slate-400">
-        </div>
-      </div>
-
-      <!-- 바로 전화걸기 편의 버튼 -->
-      <a id="detailDirectCallBtn" href="tel:" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 py-2 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition">
-        <i class="fa-solid fa-phone text-xs"></i>
-        <span>이 대원에게 전화걸기</span>
-      </a>
-
-      <!-- 하단 버튼 (수정 권한 여부에 따라 버튼 표시 전환) -->
-      <div class="pt-1 flex space-x-2">
-        <button id="detailSaveBtn" onclick="EmergencyApp.saveMemberDetail()" class="flex-1 bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg active:scale-95 transition">
-          정보 수정 저장
-        </button>
-        <button onclick="EmergencyApp.closeModal('memberDetailModal')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-4 py-2.5 rounded-xl transition">
-          닫기
-        </button>
-      </div>
-    </div>
-  </div>
   
       <!-- 공지사항 위젯 -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
@@ -407,9 +334,7 @@
             + 공지작성
           </button>
         </div>
-        <div id="noticeListContainer" class="space-y-2">
-          <!-- JS 렌더링 영역 -->
-        </div>
+        <div id="noticeListContainer" class="space-y-2"></div>
       </div>
     </section>
 
@@ -427,27 +352,23 @@
             + 일정등록
           </button>
         </div>
-        <div id="scheduleListContainer" class="space-y-3">
-          <!-- JS 렌더링 영역 -->
-        </div>
+        <div id="scheduleListContainer" class="space-y-3"></div>
       </div>
     </section>
 
     <!-- 3. [회비 및 결산] 탭 콘텐츠 -->
     <section id="tab-dues" class="hidden space-y-4">
       <div class="bg-gradient-to-br from-slate-900 to-navy-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold text-slate-400">의용소방대 총 잔액</span>
-        <!-- 수정 전 예시:
-<button ...>엑셀 다운로드 (CSV)</button>
--->
+          <!-- 관리자 전용 엑셀 다운로드 버튼 -->
+          <button id="adminExportDuesBtn" onclick="Dues.exportToExcel()" 
+                  class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition active:scale-95 flex items-center space-x-1.5">
+            <i class="fa-solid fa-file-excel text-xs"></i>
+            <span>엑셀 다운로드 (CSV)</span>
+          </button>
+        </div>
 
-<!-- 수정 후: id="adminExportDuesBtn"와 class에 "hidden" 추가 -->
-<button id="adminExportDuesBtn" onclick="EmergencyApp.exportDuesCSV()" 
-        class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition active:scale-95 flex items-center space-x-1.5">
-  <i class="fa-solid fa-file-excel text-xs"></i>
-  <span>엑셀 다운로드 (CSV)</span>
-</button>
         <div class="flex items-baseline space-x-1">
           <span class="text-2xl font-black text-amber-400" id="totalDuesBalance">₩ 0</span>
           <span class="text-xs text-slate-400 font-semibold">원</span>
@@ -455,14 +376,15 @@
         <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs">
           <div>
             <span class="text-slate-400">이번 달 납부율:</span>
-            <span id="monthlyPaidRate" class="font-bold text-emerald-400 ml-1">0% (0/20명)</span>
+            <span id="monthlyPaidRate" class="font-bold text-emerald-400 ml-1">0% (0/0명)</span>
           </div>
           <div class="text-right">
             <span class="text-slate-400">월 회비:</span>
-            <span class="font-bold text-white ml-1">200,000원</span>
+            <span class="font-bold text-white ml-1">20,000원</span>
           </div>
         </div>
       </div>
+
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-extrabold text-sm text-white flex items-center">
@@ -470,9 +392,7 @@
           </h3>
           <span class="text-[10px] text-slate-400">관리자 모드 시 1-클릭 납부 전환</span>
         </div>
-        <div id="duesRosterContainer" class="space-y-2 max-h-[380px] overflow-y-auto pr-1 scrollbar-none">
-          <!-- JS 렌더링 영역 -->
-        </div>
+        <div id="duesRosterContainer" class="space-y-2 max-h-[380px] overflow-y-auto pr-1 scrollbar-none"></div>
       </div>
     </section>
 
@@ -484,16 +404,15 @@
             <h3 class="font-extrabold text-sm text-white flex items-center">
               <i class="fa-solid fa-users-gear text-indigo-400 mr-2"></i>대원 명부 및 직책 관리
             </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">총원 <span id="totalMemberCount" class="font-bold text-white">20</span>명</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">총원 <span id="totalMemberCount" class="font-bold text-white">0</span>명</p>
           </div>
           <button id="btnAdminAddMember" onclick="Admin.openAddMemberModal()" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow">
             + 대원등록
           </button>
         </div>
-        <div id="membersListContainer" class="space-y-2">
-          <!-- JS 렌더링 영역 -->
-        </div>
+        <div id="membersListContainer" class="space-y-2"></div>
       </div>
+
       <!-- 관리자 마스터 데이터 초기화 영역 -->
       <div id="adminDataResetSection" class="hidden bg-slate-900/90 border border-red-900/40 rounded-2xl p-4 shadow-xl text-xs">
         <h4 class="font-bold text-red-400 mb-1 flex items-center">
@@ -547,12 +466,12 @@
           <input type="text" id="authInputName" placeholder="예: 홍길동" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
         </div>
         <div>
-          <label class="block text-slate-300 font-bold mb-1">연락처 (전체 번호)</label>
-          <input type="tel" maxlength="13" id="authInputPhone4" placeholder="예: 01012345678" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
+          <label class="block text-slate-300 font-bold mb-1">연락처 (전체 번호 또는 뒷 4자리)</label>
+          <input type="tel" maxlength="13" id="authInputPhone4" placeholder="예: 010-1234-5678 또는 5678" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
         </div>
         <div>
-          <label class="block text-slate-300 font-bold mb-1">의소대 가입코드 </label>
-          <input type="password" id="authInputCode" placeholder="" value="" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
+          <label class="block text-slate-300 font-bold mb-1">의소대 가입코드</label>
+          <input type="password" id="authInputCode" placeholder="가입코드 4자리 입력 (1190)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold focus:border-red-500 focus:outline-none">
         </div>
       </div>
       <div class="pt-2">
@@ -585,12 +504,78 @@
     </div>
   </div>
 
-  <!-- ================= 모달 3: 대원 정보 수정/등록 ================= -->
+  <!-- ================= 모달 3: 대원 상세 정보 열람 및 개인정보(주소, 연락처, 직책) 수정 모달 ================= -->
+  <div id="memberDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold text-xs">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">대원 정보</h3>
+            <p id="detailEditBadge" class="text-[10px] text-slate-400">대원 정보를 확인합니다</p>
+          </div>
+        </div>
+        <button onclick="MembersApp.closeMemberDetail()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <input type="hidden" id="detailMemberId">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">성명</label>
+          <input type="text" id="detailMemName" disabled
+                 class="w-full bg-slate-800/60 border border-slate-700 text-slate-300 rounded-xl px-3.5 py-2 text-xs font-bold focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">직책</label>
+          <select id="detailMemRole" 
+                  class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 disabled:bg-slate-800/60 disabled:text-slate-400">
+            <option value="대장">대장</option>
+            <option value="부대장">부대장</option>
+            <option value="부장">부장</option>
+            <option value="반장">반장</option>
+            <option value="대원">대원</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">연락처</label>
+          <input type="tel" id="detailMemPhone" oninput="window.formatPhoneNumber(this)" maxlength="13" placeholder="010-0000-0000"
+                 class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-orange-500 disabled:bg-slate-800/60 disabled:text-slate-400 font-mono">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">주소</label>
+          <input type="text" id="detailMemAddress" placeholder="예: 서귀포시 서홍동 123-4"
+                 class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-orange-500 disabled:bg-slate-800/60 disabled:text-slate-400">
+        </div>
+      </div>
+
+      <!-- 원클릭 다이얼 전화걸기 -->
+      <a id="detailDirectCallBtn" href="tel:" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition">
+        <i class="fa-solid fa-phone text-xs"></i>
+        <span>이 대원에게 바로 전화걸기</span>
+      </a>
+
+      <!-- 저장/닫기 버튼 -->
+      <div class="pt-1 flex space-x-2">
+        <button id="detailSaveBtn" onclick="MembersApp.saveMemberDetail()" class="flex-1 bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg active:scale-95 transition">
+          정보 수정 저장
+        </button>
+        <button onclick="MembersApp.closeMemberDetail()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-4 py-2.5 rounded-xl transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 4: 관리자 신규 대원 등록 ================= -->
   <div id="modalMemberEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 id="modalMemberEditTitle" class="font-extrabold text-white text-base flex items-center">
-          <i class="fa-solid fa-user-pen text-indigo-400 mr-2"></i>대원 정보 관리
+          <i class="fa-solid fa-user-pen text-indigo-400 mr-2"></i>신규 대원 등록
         </h3>
         <button onclick="Admin.closeMemberModal()" class="text-slate-400 hover:text-white">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -609,12 +594,16 @@
             <option value="부대장">부대장</option>
             <option value="부장">부장</option>
             <option value="반장">반장</option>
-            <option value="대원">대원</option>
+            <option value="대원" selected>대원</option>
           </select>
         </div>
         <div>
           <label class="block text-slate-300 font-bold mb-1">연락처</label>
-          <input type="tel" id="editMemberPhone" placeholder="010-0000-0000" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-indigo-500 focus:outline-none">
+          <input type="tel" id="editMemberPhone" oninput="window.formatPhoneNumber(this)" placeholder="010-0000-0000" maxlength="13" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-indigo-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">주소</label>
+          <input type="text" id="editMemberAddress" placeholder="예: 서귀포시 서홍동 123-4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-indigo-500 focus:outline-none">
         </div>
         <div class="flex space-x-2 pt-2">
           <button type="button" onclick="Admin.deleteCurrentMember()" id="btnDeleteMember" class="hidden px-3 py-2.5 rounded-xl bg-red-950 border border-red-800 text-red-300 font-bold text-xs">
@@ -628,10 +617,9 @@
     </div>
   </div>
 
-  <!-- ================= 모달 4: 관리자 일정 등록 (큰 박스 내 칸 간격 및 요소 균형 자동 정렬 적용) ================= -->
+  <!-- ================= 모달 5: 관리자 일정 등록 ================= -->
   <div id="modalScheduleEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col justify-between">
-      <!-- 헤더 -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
         <h3 class="font-extrabold text-white text-base flex items-center">
           <i class="fa-solid fa-calendar-plus text-blue-400 mr-2"></i>훈련 및 활동 일정 등록
@@ -640,35 +628,29 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-      <!-- 폼 컨테이너: flex-1 및 flex-col로 큰 박스 안에서 일정한 간격 자동 배분 -->
       <form onsubmit="Admin.saveSchedule(event)" class="flex flex-col flex-1 space-y-4 text-xs">
-        <!-- 훈련/일정 명칭 -->
-        <div class="w-full">
+        <div>
           <label class="block text-slate-300 font-bold mb-1.5">훈련/일정 명칭</label>
           <input type="text" id="schInputTitle" placeholder="예: 소방 야간 기동순찰 및 예방점검" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:border-blue-500 focus:outline-none transition">
         </div>
-        <!-- 날짜 및 시간 선택 칸 (2분할 균등 그리드 정렬) -->
-        <div class="grid grid-cols-2 gap-3 w-full">
-          <div class="flex flex-col">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
             <label class="block text-slate-300 font-bold mb-1.5">날짜 선택</label>
             <input type="date" id="schInputDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500 focus:outline-none transition">
           </div>
-          <div class="flex flex-col">
+          <div>
             <label class="block text-slate-300 font-bold mb-1.5">시간 선택</label>
             <input type="time" id="schInputTime" value="19:00" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500 focus:outline-none transition">
           </div>
         </div>
-        <!-- 장소 입력 -->
-        <div class="w-full">
+        <div>
           <label class="block text-slate-300 font-bold mb-1.5">장소</label>
           <input type="text" id="schInputLocation" placeholder="예: 서귀포소방서 직할대 청사" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold focus:border-blue-500 focus:outline-none transition">
         </div>
-        <!-- 상세 내용 및 비고 (flex-1로 박스 여유 공간에 맞춤) -->
-        <div class="w-full flex flex-col">
+        <div>
           <label class="block text-slate-300 font-bold mb-1.5">상세 내용 및 비고</label>
           <textarea id="schInputDesc" rows="3" placeholder="준비물 및 세부 활동 지침을 입력하세요." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-normal focus:border-blue-500 focus:outline-none transition resize-none"></textarea>
         </div>
-        <!-- 하단 액션 버튼 그룹 (자동 여백 정렬) -->
         <div class="flex items-center space-x-2.5 pt-2 mt-auto">
           <button type="button" onclick="Admin.closeScheduleModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
             취소
@@ -683,12 +665,19 @@
 
   <!-- ================= JAVASCRIPT & FIREBASE CONFIG MODULE ================= -->
   <script type="module">
-      // ===== 안드로이드 앱 설치(WebAPK) 프롬프트 및 서비스워커 등록 =====
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { 
+      getFirestore, 
+      doc, 
+      setDoc, 
+      onSnapshot 
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // PWA 안드로이드 설치 프롬프트
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      // 설치 가능한 안드로이드 기기로 접속 시 상단 배너 표시
       const banner = document.getElementById('pwaInstallBanner');
       if (banner) banner.classList.remove('hidden');
     });
@@ -698,7 +687,7 @@
         deferredInstallPrompt.prompt();
         const choiceResult = await deferredInstallPrompt.userChoice;
         if (choiceResult.outcome === 'accepted') {
-          console.log('대원이 앱 설치를 승인했습니다.');
+          console.log('PWA 앱 설치 완료');
         }
         deferredInstallPrompt = null;
         document.getElementById('pwaInstallBanner')?.classList.add('hidden');
@@ -709,16 +698,15 @@
       document.getElementById('pwaInstallBanner')?.classList.add('hidden');
     });
 
-    // 서비스 워커 등록
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.log('SW 등록 에러(HTTPS 환경 필요):', err);
+          console.log('SW 등록 에러:', err);
         });
       });
     }
-    // =================================================================
-    // 숫자만 입력해도 010-XXXX-XXXX 형태로 자동 하이픈 생성
+
+    // 전화번호 자동 하이픈
     window.formatPhoneNumber = function(input) {
       const clean = input.value.replace(/[^0-9]/g, '').slice(0, 11);
       if (clean.length <= 3) {
@@ -730,9 +718,7 @@
       }
     };
 
-    // =========================================================================
-    // 🔥 FIREBASE 설정 (본인의 Firebase 프로젝트 키를 입력하면 전 대원 실시간 동기화)
-    // =========================================================================
+    // Firebase 연동 설정
     const firebaseConfig = {
       apiKey: "AIzaSyCue7ypW3ATVqjA-ZhxHz1l_6KrHmQi6V4",
       authDomain: "fire-dab81.firebaseapp.com",
@@ -743,23 +729,12 @@
       measurementId: "G-5BTY0W63RV"
     };
 
-    // Firebase Modular SDK v10 CDN
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { 
-      getFirestore, 
-      doc, 
-      setDoc, 
-      onSnapshot 
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-    // 시스템 상수
     const TEAM_JOIN_CODE = "1190";
     const ADMIN_MASTER_PIN = "1199";
     const LOCAL_STORAGE_KEY = "sgp_fire_app_state";
     const LOCAL_USER_KEY = "sgp_fire_user";
     const FIRESTORE_DOC_PATH = "sgp_fire_brigade/main_state";
 
-    // 계급 정렬 순서
     const RANK_WEIGHT = {
       "대장": 1,
       "부대장": 2,
@@ -768,7 +743,6 @@
       "대원": 5
     };
 
-    // 초기 표준 데이터
     const initialSampleState = {
       activeEmergency: {
         active: false,
@@ -780,14 +754,11 @@
         responses: {}
       },
       members: [
-        { id: "m01", name: "강대장", rank: "대장", phone: "010-1234-5678", paid: false, paidDate: null },
-        { id: "m02", name: "김부대", rank: "부대장", phone: "010-2345-6789", paid: false, paidDate: null },
-        { id: "m03", name: "이부장", rank: "부장", phone: "010-3456-7890", paid: false, paidDate: null },
-        { id: "m04", name: "박반장", rank: "반장", phone: "010-4567-8901", paid: false, paidDate: null },
-        { id: "m05", name: "최대원", rank: "대원", phone: "010-5678-9012", paid: false, paidDate: null },
-        { id: "m06", name: "정대원", rank: "대원", phone: "010-6789-0123", paid: false, paidDate: null },
-        { id: "m07", name: "한대원", rank: "대원", phone: "010-7890-1234", paid: false, paidDate: null },
-        { id: "m08", name: "조대원", rank: "대원", phone: "010-8901-2345", paid: false, paidDate: null }
+        { id: "m01", name: "강대장", rank: "대장", phone: "010-1234-5678", address: "서귀포시 서귀동 100", paid: false, paidDate: null },
+        { id: "m02", name: "김부대", rank: "부대장", phone: "010-2345-6789", address: "서귀포시 동홍동 200", paid: false, paidDate: null },
+        { id: "m03", name: "이부장", rank: "부장", phone: "010-3456-7890", address: "서귀포시 서홍동 300", paid: false, paidDate: null },
+        { id: "m04", name: "박반장", rank: "반장", phone: "010-4567-8901", address: "서귀포시 중문동 400", paid: false, paidDate: null },
+        { id: "m05", name: "최대원", rank: "대원", phone: "010-5678-9012", address: "서귀포시 대정읍 500", paid: false, paidDate: null }
       ],
       schedules: [
         {
@@ -815,45 +786,13 @@
       }
     };
 
-    // 상태 관리
     let appState = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || initialSampleState;
     let currentUser = JSON.parse(localStorage.getItem(LOCAL_USER_KEY)) || null;
     let isAdminMode = sessionStorage.getItem("sgp_admin_mode") === "true";
     let db = null;
     let isFirebaseActive = false;
 
-    // Web Audio 알람
-    const SoundEngine = {
-      ctx: null,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
-        }
-      },
-      playEmergencyAlarm() {
-        try {
-          this.init();
-          if (!this.ctx) return;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(960, this.ctx.currentTime);
-          osc.frequency.linearRampToValueAtTime(770, this.ctx.currentTime + 0.3);
-          gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start();
-          osc.stop(this.ctx.currentTime + 0.5);
-          if (navigator.vibrate) {
-            navigator.vibrate([400, 150, 400, 150, 600]);
-          }
-        } catch(e) { console.log(e); }
-      }
-    };
-
-    // Firebase 연동
+    // Firebase 초기화
     function initFirebase() {
       if (firebaseConfig.apiKey && firebaseConfig.projectId) {
         try {
@@ -871,7 +810,7 @@
               setDoc(stateDocRef, appState);
             }
           }, (err) => {
-            console.warn("Firestore 구독 실패, 로컬 사용:", err);
+            console.warn("Firestore 구독 실패:", err);
             isFirebaseActive = false;
             document.getElementById('syncStatusText').textContent = "오프라인";
           });
@@ -880,12 +819,9 @@
           isFirebaseActive = false;
           document.getElementById('syncStatusText').textContent = "로컬";
         }
-      } else {
-        document.getElementById('syncStatusText').textContent = "실시간(로컬)";
       }
     }
-    
-    // 상태 동기화 및 회비 자동 재계산 연동 수식
+
     async function syncState() {
       if (!appState.duesSummary) {
         appState.duesSummary = { baseBalance: 0, totalBalance: 0, monthlyDues: 20000 };
@@ -896,7 +832,6 @@
       const calculatedDeposit = paidMembers.length * monthlyDues;
       
       appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
-      // 로컬스토리지 저장
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       
       if (isFirebaseActive && db) {
@@ -910,9 +845,7 @@
       App.renderAll();
     }
 
-    // =========================================================================
-    // 메인 UI 컨트롤러
-    // =========================================================================
+    // 메인 App 컨트롤러
     window.App = {
       currentTab: 'situation',
       init() {
@@ -930,8 +863,7 @@
         }
       },
       openFirstScreen() {
-        const landing = document.getElementById('firstLandingScreen');
-        landing.classList.remove('hidden');
+        document.getElementById('firstLandingScreen').classList.remove('hidden');
       },
       closeFirstScreen() {
         document.getElementById('firstLandingScreen').classList.add('hidden');
@@ -961,7 +893,7 @@
           badge.classList.remove('hidden');
           badge.classList.add('flex');
           loginBtn.classList.add('hidden');
-          headerName.textContent = `${currentUser.name} (${currentUser.rank})`;
+          headerName.textContent = `${currentUser.name} (${currentUser.rank || '대원'})`;
         } else {
           badge.classList.add('hidden');
           badge.classList.remove('flex');
@@ -976,6 +908,8 @@
         const btnSchedule = document.getElementById('btnAdminAddSchedule');
         const btnMember = document.getElementById('btnAdminAddMember');
         const resetSection = document.getElementById('adminDataResetSection');
+        const exportBtn = document.getElementById('adminExportDuesBtn');
+
         if (isAdminMode) {
           toggleBtn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-400');
           toggleBtn.classList.remove('bg-slate-800', 'text-slate-300');
@@ -984,6 +918,7 @@
           if (btnSchedule) btnSchedule.classList.remove('hidden');
           if (btnMember) btnMember.classList.remove('hidden');
           if (resetSection) resetSection.classList.remove('hidden');
+          if (exportBtn) exportBtn.classList.remove('hidden'); // 관리자일 때 엑셀 다운로드 표시
         } else {
           toggleBtn.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-400');
           toggleBtn.classList.add('bg-slate-800', 'text-slate-300');
@@ -992,6 +927,7 @@
           if (btnSchedule) btnSchedule.classList.add('hidden');
           if (btnMember) btnMember.classList.add('hidden');
           if (resetSection) resetSection.classList.add('hidden');
+          if (exportBtn) exportBtn.classList.add('hidden');    // 일반 대원일 땐 숨김
         }
       },
       renderAll() {
@@ -1002,9 +938,7 @@
       }
     };
 
-    // =========================================================================
-    // 1. 긴급출동 & 상황실 모듈 (객체 선언문 복구 완료)
-    // =========================================================================
+    // 1. 긴급출동 & 상황실 모듈
     window.EmergencyApp = {
       render() {
         const emg = appState.activeEmergency;
@@ -1012,12 +946,12 @@
         const cancelBtn = document.getElementById('btnCancelDispatch');
         const rosterCard = document.getElementById('situationRosterCard');
         const standbyCard = document.getElementById('standbyStatusCard');
-        // 🔥 비상출동 발령 상태일 때만 현황판과 참석 집계 활성화
+
         if (emg && emg.active) {
           if (banner) banner.classList.remove('hidden');
           if (cancelBtn) cancelBtn.classList.remove('hidden');
-          if (rosterCard) rosterCard.classList.remove('hidden'); // 현황판 표시
-          if (standbyCard) standbyCard.classList.add('hidden');   // 대기 안내 숨김
+          if (rosterCard) rosterCard.classList.remove('hidden');
+          if (standbyCard) standbyCard.classList.add('hidden');
           document.getElementById('emgBannerTitle').textContent = emg.title;
           document.getElementById('emgBannerLocation').textContent = emg.location;
           document.getElementById('emgBannerDesc').textContent = emg.desc || '지시사항 없음';
@@ -1036,13 +970,12 @@
             myStatusSpan.textContent = '미응답';
             myStatusSpan.className = 'text-amber-300 font-extrabold text-xs';
           }
-          this.renderRoster(); // 대원 응답 현황 집계 실행
+          this.renderRoster();
         } else {
-          // 🟢 평상시: 배너 및 실시간 현황판을 완전히 숨기고 정상 대기 카드로 전환
           if (banner) banner.classList.add('hidden');
           if (cancelBtn) cancelBtn.classList.add('hidden');
-          if (rosterCard) rosterCard.classList.add('hidden');    // 현황판 숨김
-          if (standbyCard) standbyCard.classList.remove('hidden'); // 대기 안내 표시
+          if (rosterCard) rosterCard.classList.add('hidden');
+          if (standbyCard) standbyCard.classList.remove('hidden');
         }
         
         this.renderNotices();
@@ -1138,7 +1071,6 @@
           appState.activeEmergency.responses = {};
         }
         appState.activeEmergency.responses[currentUser.id] = statusType;
-        SoundEngine.playEmergencyAlarm();
         syncState();
       },
       issueDispatch(e) {
@@ -1159,90 +1091,8 @@
           timestamp: timeStr,
           responses: {}
         };
-        SoundEngine.playEmergencyAlarm();
         syncState();
         alert("🚨 전 대원 긴급출동 비상발령이 전송되었습니다!");
-      },
-            // 대원 정보 열람 및 수정 모달 열기
-      openMemberDetail(memberId) {
-        const member = appState.members.find(m => m.id === memberId);
-        if (!member) return;
-
-        // 수정 권한: 본인 또는 관리자만 수정 가능 (다른 대원은 보기만 가능)
-        const isSelf = currentUser && (currentUser.id === member.id || currentUser.phone.replace(/[^0-9]/g, '') === member.phone.replace(/[^0-9]/g, ''));
-        const canEdit = isAdminMode || isSelf;
-
-        document.getElementById('detailMemberId').value = member.id;
-        document.getElementById('detailMemName').value = member.name;
-        document.getElementById('detailMemRole').value = member.role || '대원';
-        document.getElementById('detailMemPhone').value = member.phone || '';
-        document.getElementById('detailMemAddress').value = member.address || '';
-
-        // 전화걸기 버튼 링크 연동
-        document.getElementById('detailDirectCallBtn').href = `tel:${member.phone}`;
-
-        // 입력 폼 활성화/비활성화 처리
-        document.getElementById('detailMemRole').disabled = !canEdit;
-        document.getElementById('detailMemPhone').disabled = !canEdit;
-        document.getElementById('detailMemAddress').disabled = !canEdit;
-
-        const badge = document.getElementById('detailEditBadge');
-        const saveBtn = document.getElementById('detailSaveBtn');
-
-        if (canEdit) {
-          badge.innerText = isSelf ? "내 정보 수정 가능" : "관리자 권한 수정 가능";
-          badge.className = "text-[10px] text-orange-400 font-bold";
-          saveBtn.classList.remove('hidden');
-        } else {
-          badge.innerText = "상세 정보 열람 (수정 권한 없음)";
-          badge.className = "text-[10px] text-slate-400";
-          saveBtn.classList.add('hidden');
-        }
-
-        this.openModal('memberDetailModal');
-      },
-      renderUI() {
-        const exportBtn = document.getElementById('adminExportDuesBtn');
-
-        // 관리자 모드 여부에 따른 버튼 노출/숨김 제어
-        if (isAdminMode) {
-          if (exportBtn) exportBtn.classList.remove('hidden'); // 관리자일 때만 보임
-        } else {
-          if (exportBtn) exportBtn.classList.add('hidden');    // 일반 대원일 땐 숨김
-        }
-
-        // ... 기존의 나머지 renderUI 코드 유지 ...
-      },
-      // 대원 정보 저장 (직책, 연락처, 주소)
-      async saveMemberDetail() {
-        const id = document.getElementById('detailMemberId').value;
-        const member = appState.members.find(m => m.id === id);
-        if (!member) return;
-
-        const role = document.getElementById('detailMemRole').value;
-        const phone = document.getElementById('detailMemPhone').value.trim();
-        const address = document.getElementById('detailMemAddress').value.trim();
-
-        if (phone.length < 8) {
-          alert("올바른 연락처를 입력해주세요.");
-          return;
-        }
-
-        member.role = role;
-        member.phone = phone;
-        member.address = address;
-
-        // 본인 정보 수정 시 로그인 세션도 즉시 동기화
-        if (currentUser && currentUser.id === member.id) {
-          currentUser.role = role;
-          currentUser.phone = phone;
-          currentUser.address = address;
-          localStorage.setItem("sgp_fire_user", JSON.stringify(currentUser));
-        }
-
-        await this.syncToFirestore();
-        this.closeModal('memberDetailModal');
-        alert("대원 정보가 성공적으로 업데이트되었습니다.");
       },
       clearDispatch() {
         if (!isAdminMode) return;
@@ -1256,9 +1106,7 @@
       }
     };
 
-    // =========================================================================
     // 2. 일정 및 출결 모듈
-    // =========================================================================
     window.ScheduleApp = {
       render() {
         const container = document.getElementById('scheduleListContainer');
@@ -1326,9 +1174,7 @@
       }
     };
 
-    // =========================================================================
     // 3. 회비 및 결산 모듈
-    // =========================================================================
     window.Dues = {
       render() {
         const members = appState.members || [];
@@ -1338,20 +1184,18 @@
         
         const total = baseBalance + (paidCount * monthlyDues);
         appState.duesSummary.totalBalance = total;
-        const totalBal = document.getElementById('totalDuesBalance');
-        const paidRate = document.getElementById('monthlyPaidRate');
         
-        totalBal.textContent = `₩ ${total.toLocaleString()}`;
+        document.getElementById('totalDuesBalance').textContent = `₩ ${total.toLocaleString()}`;
         const rate = members.length > 0 ? Math.round((paidCount / members.length) * 100) : 0;
-        paidRate.textContent = `${rate}% (${paidCount}/${members.length}명)`;
+        document.getElementById('monthlyPaidRate').textContent = `${rate}% (${paidCount}/${members.length}명)`;
         
         const container = document.getElementById('duesRosterContainer');
         container.innerHTML = members.map(m => `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
             <div class="flex items-center space-x-2">
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">${m.rank}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">${m.rank || '대원'}</span>
               <span class="font-bold text-white">${m.name}</span>
-              <span class="text-slate-500 text-[10px]">${m.phone.slice(-4)}</span>
+              <span class="text-slate-500 text-[10px]">${(m.phone || '').slice(-4)}</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="text-[11px] font-bold ${m.paid ? 'text-emerald-400' : 'text-red-400'}">
@@ -1374,99 +1218,154 @@
         m.paidDate = m.paid ? new Date().toISOString().slice(0,10) : null;
         syncState();
       },
-      
       exportToExcel() {
+        if (!isAdminMode) {
+          alert("관리자만 회비 명부를 다운로드할 수 있습니다.");
+          return;
+        }
         const now = new Date();
         const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
         const paidCount = (appState.members || []).filter(m => Boolean(m.paid)).length;
         const total = appState.duesSummary?.totalBalance || 0;
+        
         let csvContent = "\uFEFF";
         csvContent += `서귀포 남성직할대 의용소방대 회비 현황 (${ymd})\n`;
         csvContent += `총 잔액,${total}원 (납부완료 ${paidCount}명 / 총원 ${appState.members.length}명)\n\n`;
-        csvContent += `계급,성명,연락처,납부여부,납부일자\n`;
+        csvContent += `직책,성명,연락처,주소,납부여부,납부일자\n`;
+        
         appState.members.forEach(m => {
-          csvContent += `"${m.rank}","${m.name}","${m.phone}","${m.paid ? '납부완료' : '미납'}","${m.paidDate || '-'}"\n`;
+          const addr = (m.address || "").replace(/,/g, ' ');
+          csvContent += `"${m.rank || '대원'}","${m.name}","${m.phone}","${addr}","${m.paid ? '완납' : '미납'}","${m.paidDate || '-'}"\n`;
         });
+        
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.setAttribute("href", url);
-        link.setAttribute("download", `서귀포남성의소대_회비현황_${ymd}.csv`);
+        link.setAttribute("download", `서귀포남성의소대_회비명부_${ymd}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
       }
     };
 
-    // =========================================================================
-    // 4. 대원 관리 모듈
-    // =========================================================================
+    // 4. 대원 관리 & 상세 정보(열람/수정) 모듈
     window.MembersApp = {
       render() {
         document.getElementById('totalMemberCount').textContent = appState.members.length;
         const container = document.getElementById('membersListContainer');
         const sorted = [...appState.members].sort((a,b) => (RANK_WEIGHT[a.rank] || 99) - (RANK_WEIGHT[b.rank] || 99));
+        
         container.innerHTML = sorted.map(m => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-            <div class="flex items-center space-x-2.5">
-              <span class="w-12 text-center py-0.5 rounded bg-slate-800 font-extrabold text-[11px] ${m.rank === '대장' ? 'text-red-400 border border-red-900' : 'text-slate-300'}">${m.rank}</span>
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition cursor-pointer active:scale-[0.99]"
+               onclick="MembersApp.openMemberDetail('${m.id}')">
+            
+            <div class="flex items-center space-x-3">
+              <span class="text-xs font-bold bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700/80 shrink-0">
+                ${m.rank || '대원'}
+              </span>
               <div>
-                <span class="font-extrabold text-white text-sm">${m.name}</span>
-                <span class="text-slate-400 text-xs ml-1.5">${m.phone}</span>
+                <div class="flex items-center space-x-2">
+                  <span class="text-sm font-extrabold text-white">${m.name}</span>
+                  <span class="text-xs text-slate-400 font-mono">${m.phone}</span>
+                </div>
+                ${m.address ? `
+                  <div class="text-[11px] text-slate-500 flex items-center space-x-1 mt-0.5">
+                    <i class="fa-solid fa-location-dot text-[10px] text-slate-500"></i>
+                    <span class="truncate max-w-[180px] sm:max-w-xs">${m.address}</span>
+                  </div>
+                ` : `
+                  <div class="text-[10px] text-slate-600 mt-0.5">주소 미등록 (클릭하여 확인)</div>
+                `}
               </div>
             </div>
-            <div class="flex items-center space-x-1.5">
-              <a href="tel:${m.phone}" class="w-7 h-7 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-400 flex items-center justify-center transition">
+
+            <div class="flex items-center space-x-1" onclick="event.stopPropagation()">
+              <a href="tel:${m.phone}" class="w-9 h-9 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition active:scale-95">
                 <i class="fa-solid fa-phone text-xs"></i>
               </a>
-              ${isAdminMode ? `
-                <button onclick="Admin.openEditMemberModal('${m.id}')" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-                  <i class="fa-solid fa-pen text-xs"></i>
-                </button>
-              ` : ''}
             </div>
           </div>
         `).join('');
+      },
+
+      openMemberDetail(memberId) {
+        const member = appState.members.find(m => m.id === memberId);
+        if (!member) return;
+
+        // 수정 권한: 본인 또는 관리자만 수정 가능 (다른 대원은 보기만 가능)
+        const isSelf = currentUser && (currentUser.id === member.id || currentUser.phone.replace(/[^0-9]/g, '') === member.phone.replace(/[^0-9]/g, ''));
+        const canEdit = isAdminMode || isSelf;
+
+        document.getElementById('detailMemberId').value = member.id;
+        document.getElementById('detailMemName').value = member.name;
+        document.getElementById('detailMemRole').value = member.rank || '대원';
+        document.getElementById('detailMemPhone').value = member.phone || '';
+        document.getElementById('detailMemAddress').value = member.address || '';
+        document.getElementById('detailDirectCallBtn').href = `tel:${member.phone}`;
+
+        // 입력 폼 제어
+        document.getElementById('detailMemRole').disabled = !canEdit;
+        document.getElementById('detailMemPhone').disabled = !canEdit;
+        document.getElementById('detailMemAddress').disabled = !canEdit;
+
+        const badge = document.getElementById('detailEditBadge');
+        const saveBtn = document.getElementById('detailSaveBtn');
+
+        if (canEdit) {
+          badge.innerText = isSelf ? "내 정보 수정 가능" : "관리자 권한 수정 가능";
+          badge.className = "text-[10px] text-orange-400 font-bold";
+          saveBtn.classList.remove('hidden');
+        } else {
+          badge.innerText = "상세 정보 열람 (수정 권한 없음)";
+          badge.className = "text-[10px] text-slate-400";
+          saveBtn.classList.add('hidden');
+        }
+
+        const modal = document.getElementById('memberDetailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      closeMemberDetail() {
+        const modal = document.getElementById('memberDetailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      },
+
+      saveMemberDetail() {
+        const id = document.getElementById('detailMemberId').value;
+        const member = appState.members.find(m => m.id === id);
+        if (!member) return;
+
+        const rank = document.getElementById('detailMemRole').value;
+        const phone = document.getElementById('detailMemPhone').value.trim();
+        const address = document.getElementById('detailMemAddress').value.trim();
+
+        if (phone.length < 8) {
+          alert("올바른 연락처를 입력해주세요.");
+          return;
+        }
+
+        member.rank = rank;
+        member.phone = phone;
+        member.address = address;
+
+        if (currentUser && currentUser.id === member.id) {
+          currentUser.rank = rank;
+          currentUser.phone = phone;
+          currentUser.address = address;
+          localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+          App.updateUserUI();
+        }
+
+        syncState();
+        this.closeMemberDetail();
+        alert("대원 정보가 성공적으로 업데이트되었습니다.");
       }
     };
-        memberListContainer.innerHTML = appState.members.map(m => {
-          return `
-            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition cursor-pointer active:scale-[0.99]"
-                 onclick="EmergencyApp.openMemberDetail('${m.id}')">
-              
-              <!-- 대원 기본 정보 (클릭 시 상세/수정 모달) -->
-              <div class="flex items-center space-x-3">
-                <span class="text-xs font-bold bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700/80 shrink-0">
-                  ${m.role || '대원'}
-                </span>
-                <div>
-                  <div class="flex items-center space-x-2">
-                    <span class="text-sm font-extrabold text-white">${m.name}</span>
-                    <span class="text-xs text-slate-400 font-mono">${m.phone}</span>
-                  </div>
-                  ${m.address ? `
-                    <div class="text-[11px] text-slate-500 flex items-center space-x-1 mt-0.5">
-                      <i class="fa-solid fa-location-dot text-[10px] text-slate-500"></i>
-                      <span class="truncate max-w-[180px] sm:max-w-xs">${m.address}</span>
-                    </div>
-                  ` : `
-                    <div class="text-[10px] text-slate-600 mt-0.5">주소 미등록 (클릭하여 등록)</div>
-                  `}
-                </div>
-              </div>
 
-              <!-- 우측: 원클릭 전화걸기 버튼 -->
-              <div class="flex items-center space-x-1" onclick="event.stopPropagation()">
-                <a href="tel:${m.phone}" class="w-9 h-9 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 flex items-center justify-center transition active:scale-95">
-                  <i class="fa-solid fa-phone text-xs"></i>
-                </a>
-              </div>
-            </div>
-          `;
-        }).join('');
-    // =========================================================================
-    // 5. 인증 (대원 & 관리자)
-    // =========================================================================
+    // 5. 대원 인증 (로그인/로그아웃)
     window.Auth = {
       openAuthModal() {
         document.getElementById('modalAuth').classList.remove('hidden');
@@ -1486,40 +1385,42 @@
         const rawPhone = document.getElementById('authInputPhone4').value.trim();
         const code = document.getElementById('authInputCode').value.trim();
         
-        // 하이픈, 공백을 모두 제거한 순수 숫자만 추출
         const cleanPhone = rawPhone.replace(/[^0-9]/g, '');
-        const p4 = cleanPhone.slice(-4); // 뒤에서 4자리만 자동 추출
+        const p4 = cleanPhone.slice(-4);
+        
         if (!name || p4.length < 4) {
           alert("성명과 연락처(뒷 4자리 이상)를 정확히 입력하세요.");
           return;
         }
         if (code !== TEAM_JOIN_CODE) {
-          alert("의용소방대 가입코드가 올바르지 않습니다. (기본: 1190)");
+          alert("의용소방대 가입코드가 올바르지 않습니다. (1190)");
           return;
         }
-        // 기존 등록 대원 중 이름과 '숫자 뒷 4자리'가 일치하는지 대조
+
         let member = appState.members.find(m => {
           const mClean = (m.phone || '').replace(/[^0-9]/g, '');
           return m.name.trim() === name && mClean.endsWith(p4);
         });
-        // 명부에 아직 없다면 전체 번호 또는 자동 포맷으로 신규 등록
+
         if (!member) {
           let fullPhone = cleanPhone.length === 11
             ? `${cleanPhone.slice(0,3)}-${cleanPhone.slice(3,7)}-${cleanPhone.slice(7)}`
-            : `010-2103-${p4}`;
+            : `010-0000-${p4}`;
           member = {
             id: 'm_' + Date.now(),
             name,
             rank: '대원',
             phone: fullPhone,
+            address: '',
             paid: false,
             paidDate: null
           };
           appState.members.push(member);
-          syncState();
         }
+
         currentUser = member;
         localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+        syncState();
         this.closeAuthModal();
         App.updateUserUI();
         alert(`${member.name} 대원님, 인증 완료되었습니다.`);
@@ -1534,9 +1435,7 @@
       }
     };
 
-    // =========================================================================
-    // 6. 관리자 모듈
-    // =========================================================================
+    // 6. 관리자 기능 모듈
     window.Admin = {
       toggleMode() {
         if (isAdminMode) {
@@ -1574,19 +1473,8 @@
         document.getElementById('editMemberName').value = '';
         document.getElementById('editMemberRank').value = '대원';
         document.getElementById('editMemberPhone').value = '';
+        document.getElementById('editMemberAddress').value = '';
         document.getElementById('btnDeleteMember').classList.add('hidden');
-        document.getElementById('modalMemberEdit').classList.remove('hidden');
-        document.getElementById('modalMemberEdit').classList.add('flex');
-      },
-      openEditMemberModal(id) {
-        const m = appState.members.find(x => x.id === id);
-        if (!m) return;
-        document.getElementById('modalMemberEditTitle').textContent = '대원 정보 수정';
-        document.getElementById('editMemberId').value = m.id;
-        document.getElementById('editMemberName').value = m.name;
-        document.getElementById('editMemberRank').value = m.rank;
-        document.getElementById('editMemberPhone').value = m.phone;
-        document.getElementById('btnDeleteMember').classList.remove('hidden');
         document.getElementById('modalMemberEdit').classList.remove('hidden');
         document.getElementById('modalMemberEdit').classList.add('flex');
       },
@@ -1600,12 +1488,15 @@
         const name = document.getElementById('editMemberName').value.trim();
         const rank = document.getElementById('editMemberRank').value;
         const phone = document.getElementById('editMemberPhone').value.trim();
+        const address = document.getElementById('editMemberAddress').value.trim();
+
         if (id) {
           const m = appState.members.find(x => x.id === id);
           if (m) {
             m.name = name;
             m.rank = rank;
             m.phone = phone;
+            m.address = address;
           }
         } else {
           appState.members.push({
@@ -1613,6 +1504,7 @@
             name,
             rank,
             phone,
+            address,
             paid: false,
             paidDate: null
           });
@@ -1631,7 +1523,7 @@
       },
       resetAllData() {
         if (!isAdminMode) return;
-        if (confirm("⚠️ 모든 출동·일정 및 회비 납부 기록을 초기화하시겠습니까?\n(회비 잔액이 0원으로 리셋되며, 모든 대원이 미납 상태로 변경됩니다)")) {
+        if (confirm("⚠️ 모든 출동·일정 및 회비 납부 기록을 초기화하시겠습니까?\n(회비 잔액이 0원으로 리셋되며, 등록된 대원 명부는 보존됩니다)")) {
           const cleanedMembers = (appState.members || []).map(m => ({
             ...m,
             paid: false,
@@ -1704,14 +1596,17 @@
         const timeVal = document.getElementById('schInputTime').value;
         const location = document.getElementById('schInputLocation').value.trim();
         const desc = document.getElementById('schInputDesc').value.trim();
+        
         if (!title || !dateVal || !timeVal || !location) {
           alert("필수 항목을 모두 입력해주세요.");
           return;
         }
+
         const days = ['일', '월', '화', '수', '목', '금', '토'];
         const dObj = new Date(dateVal);
         const dayOfWeek = days[dObj.getDay()];
         const formattedDate = `${dateVal} (${dayOfWeek}) ${timeVal}`;
+
         appState.schedules.unshift({
           id: 's_' + Date.now(),
           title,
@@ -1720,6 +1615,7 @@
           desc: desc || "의용소방대 정기 훈련 및 활동",
           attendees: {}
         });
+
         this.closeScheduleModal();
         syncState();
         alert("✅ 새로운 일정이 등록되었습니다.");
