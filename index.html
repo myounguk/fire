@@ -17,7 +17,6 @@
   <meta property="og:title" content="서귀포 남성직할대">
   <meta property="og:description" content="실시간 비상출동 소집, 일정 관리, 회비 및 대원 통합관리시스템">
   <meta property="og:image" content="./logo.png">
-
   <!-- Tailwind CSS & FontAwesome -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -70,7 +69,6 @@
     .animate-pulse-fast {
       animation: pulse-fast 1.5s infinite ease-in-out;
     }
-
     /* 아이폰(iOS WebKit) & 안드로이드 날짜/시간 피커 완벽 통일 대응 */
     input[type="date"],
     input[type="time"] {
@@ -154,7 +152,6 @@
       </button>
     </div>
   </header>
-
   <div style="height: calc(env(safe-area-inset-top, 0px) + 54px);"></div>
 
   <!-- ================= 링크 접속 시 첫 화면 ================= -->
@@ -227,7 +224,6 @@
         <i class="fa-solid fa-map-location-dot"></i>
         <span>카카오맵 현장 내비게이션 바로가기</span>
       </a>
-
       <div class="pt-2 border-t border-red-800/80">
         <p class="text-[11px] text-red-200 font-bold mb-1.5 flex items-center justify-between">
           <span><i class="fa-solid fa-hand-fist mr-1"></i>내 출동 상태 응답하기:</span>
@@ -424,7 +420,6 @@
         </div>
         <div id="membersListContainer" class="space-y-2"></div>
       </div>
-
       <div id="adminDataResetSection" class="hidden bg-slate-900/90 border border-red-900/40 rounded-2xl p-4 shadow-xl text-xs">
         <h4 class="font-bold text-red-400 mb-1 flex items-center">
           <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>데이터 관리 및 초기화 (마스터)
@@ -637,7 +632,7 @@
     </div>
   </div>
 
-  <!-- ================= 모달 5: 관리자 일정 등록 (날짜/시간 간격 완벽 개선) ================= -->
+  <!-- ================= 모달 5: 관리자 일정 등록 ================= -->
   <div id="modalScheduleEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -655,7 +650,7 @@
                  class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl px-3.5 text-white font-bold text-xs focus:border-blue-500 focus:outline-none">
         </div>
         
-        <!-- 날짜 및 시간: gap-3.5로 충분한 간격 부여 및 아이폰/안드로이드 대칭 보정 -->
+        <!-- 날짜 및 시간 -->
         <div class="grid grid-cols-2 gap-3.5">
           <div class="min-w-0">
             <label class="block text-slate-300 font-bold mb-1.5">날짜 선택</label>
@@ -668,7 +663,6 @@
                    class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl px-2.5 text-white font-bold text-xs text-center focus:border-blue-500 focus:outline-none">
           </div>
         </div>
-
         <div>
           <label class="block text-slate-300 font-bold mb-1.5">장소</label>
           <input type="text" id="schInputLocation" placeholder="예: 서귀포소방서 직할대 청사" required 
@@ -760,7 +754,6 @@
     const LOCAL_USER_KEY = "sgp_fire_user";
     const AUTH_DONE_KEY = "sgp_fire_auth_done";
     const FIRESTORE_DOC_PATH = "sgp_fire_brigade/main_state";
-
     const RANK_WEIGHT = {
       "대장": 1,
       "부대장": 2,
@@ -1221,7 +1214,6 @@
 
     window.ScheduleApp = {
       expandedSchedules: new Set(),
-
       toggleAttendees(schId) {
         if (this.expandedSchedules.has(schId)) {
           this.expandedSchedules.delete(schId);
@@ -1230,7 +1222,6 @@
         }
         this.render();
       },
-
       render() {
         const container = document.getElementById('scheduleListContainer');
         if (!container) return;
@@ -1239,20 +1230,17 @@
           container.innerHTML = '<p class="text-xs text-slate-500 py-3 text-center">등록된 일정이 없습니다.</p>';
           return;
         }
-
         container.innerHTML = appState.schedules.map(sch => {
           const attendees = sch.attendees || {};
           const attendList = [];
           const subList = [];
           const absentList = [];
-
           Object.entries(attendees).forEach(([uid, data]) => {
             const mem = members.find(m => m.id === uid);
             const name = mem ? mem.name : (data.name || '대원');
             const rank = mem ? mem.rank : (data.rank || '대원');
             const type = typeof data === 'object' ? data.type : data;
             const subFor = typeof data === 'object' ? data.subFor : '';
-
             if (type === 'join' || type === 'attend') {
               attendList.push({ name, rank, full: `[${rank}] ${name}` });
             } else if (type === 'sub') {
@@ -1262,11 +1250,9 @@
               absentList.push({ name, rank, full: `[${rank}] ${name}` });
             }
           });
-
           const myAttData = (currentUser && attendees[currentUser.id]) ? attendees[currentUser.id] : null;
           const myAtt = typeof myAttData === 'object' ? myAttData?.type : myAttData;
           const isExpanded = this.expandedSchedules.has(sch.id);
-
           return `
             <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 text-xs shadow-md">
               <div class="flex items-start justify-between">
@@ -1275,29 +1261,21 @@
                   <h4 class="text-sm font-extrabold text-white mt-1">${sch.title}</h4>
                 </div>
                 <div class="text-right flex items-center space-x-2">
-  <span class="text-[11px] font-bold text-amber-400">${sch.date}</span>
-  ${isAdminMode ? `
-    <button type="button"
-            onclick="event.stopPropagation(); ScheduleApp.shareSchedule('${sch.id}')"
-            title="카카오톡 등으로 일정 공유"
-            aria-label="일정 공유"
-            class="w-6 h-6 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-800 text-amber-400 flex items-center justify-center transition active:scale-95 shadow">
-      <i class="fa-solid fa-share-nodes text-[10px]"></i>
-    </button>
-    <button type="button"
-            onclick="event.stopPropagation(); ScheduleApp.deleteSchedule('${sch.id}')"
-            title="일정 삭제"
-            class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95 shadow">
-      <i class="fa-solid fa-trash-can text-[10px]"></i>
-    </button>
-  ` : ''}
-</div>
-
+                  <span class="text-[11px] font-bold text-amber-400">${sch.date}</span>
+                  ${isAdminMode ? `
+                    <button type="button" onclick="ScheduleApp.shareSchedule('${sch.id}')" title="일정 공유" aria-label="일정 공유" class="w-6 h-6 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-800 text-amber-400 flex items-center justify-center transition active:scale-95 shadow">
+                      <i class="fa-solid fa-share-nodes text-[10px]"></i>
+                    </button>
+                    <button type="button" onclick="ScheduleApp.deleteSchedule('${sch.id}')" title="일정 삭제" class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95 shadow">
+                      <i class="fa-solid fa-trash-can text-[10px]"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
               <div class="text-slate-400 text-[11px] space-y-1 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/60">
                 <div class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot w-3.5 text-slate-500 text-center"></i><span>장소: ${sch.location}</span></div>
                 <div class="flex items-center gap-1.5"><i class="fa-solid fa-circle-info w-3.5 text-slate-500 text-center"></i><span>내용: ${sch.desc || '세부 내용 없음'}</span></div>
               </div>
-
               <button type="button" onclick="ScheduleApp.toggleAttendees('${sch.id}')" 
                       class="w-full flex items-center justify-between p-2.5 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-xl text-xs transition active:scale-[0.98]">
                 <div class="flex items-center gap-2.5 font-bold text-[11px]">
@@ -1310,7 +1288,6 @@
                   <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[10px]"></i>
                 </div>
               </button>
-
               ${isExpanded ? `
                 <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800 space-y-2.5 text-xs">
                   <div>
@@ -1327,7 +1304,6 @@
                       </div>
                     ` : `<p class="text-[10px] text-slate-500 pl-1">참석 등록 대원이 없습니다.</p>`}
                   </div>
-
                   ${subList.length > 0 ? `
                     <div class="pt-2 border-t border-slate-800">
                       <div class="text-[11px] font-bold text-blue-400 mb-1 flex items-center gap-1">
@@ -1342,7 +1318,6 @@
                       </div>
                     </div>
                   ` : ''}
-
                   ${absentList.length > 0 ? `
                     <div class="pt-2 border-t border-slate-800">
                       <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
@@ -1359,7 +1334,6 @@
                   ` : ''}
                 </div>
               ` : ''}
-
               <div class="pt-1 border-t border-slate-800/80 grid grid-cols-3 gap-1.5">
                 <button onclick="ScheduleApp.submitAttendance('${sch.id}', 'join')" 
                         class="py-2 rounded-xl ${myAtt === 'join' || myAtt === 'attend' ? 'bg-emerald-600 text-white font-black shadow-md shadow-emerald-900/50 ring-1 ring-emerald-400' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'} font-bold text-[11px] transition active:scale-95 flex items-center justify-center gap-1">
@@ -1378,7 +1352,6 @@
           `;
         }).join('');
       },
-
       submitAttendance(scheduleId, type) {
         if (!currentUser) {
           alert("출결 등록은 '대원인증(로그인)' 후 가능합니다.");
@@ -1388,7 +1361,6 @@
         const sch = appState.schedules.find(s => s.id === scheduleId);
         if (!sch) return;
         if (!sch.attendees) sch.attendees = {};
-
         let subFor = '';
         if (type === 'sub') {
           subFor = prompt("어느 대원 대신 참석하시나요? (불참 대원 성명 입력)") || '';
@@ -1397,7 +1369,6 @@
             return;
           }
         }
-
         sch.attendees[currentUser.id] = {
           type,
           subFor: subFor.trim(),
@@ -1406,68 +1377,64 @@
         };
         syncState();
       },
+      async shareSchedule(scheduleId) {
+        if (!isAdminMode) return;
 
-async shareSchedule(scheduleId) {
-  if (!isAdminMode) return;
+        const sch = (appState.schedules || []).find(item => item.id === scheduleId);
+        if (!sch) {
+          alert("공유할 일정을 찾을 수 없습니다.");
+          return;
+        }
 
-  const sch = (appState.schedules || []).find(item => item.id === scheduleId);
-  if (!sch) {
-    alert("공유할 일정을 찾을 수 없습니다.");
-    return;
-  }
+        const shareTitle = `서귀포 남성직할대 일정 안내 - ${sch.title}`;
+        const shareText = [
+          `일정: ${sch.title}`,
+          `일시: ${sch.date}`,
+          `장소: ${sch.location}`,
+          `내용: ${sch.desc || '세부 내용 없음'}`
+        ].join('\n');
+        const shareUrl = window.location.href;
 
-  const title = "서귀포 남성직할대 일정 안내";
-  const text = [
-    `일정: ${sch.title}`,
-    `일시: ${sch.date}`,
-    `장소: ${sch.location}`,
-    `내용: ${sch.desc || '세부 내용 없음'}`
-  ].join('\n');
-  const url = window.location.href;
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: shareTitle,
+              text: shareText,
+              url: shareUrl
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn("일정 공유 실패:", err);
+          }
+        }
 
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: `${title} - ${sch.title}`,
-        text,
-        url
-      });
-      return;
-    } catch (err) {
-      // 사용자가 공유 메뉴를 닫은 경우에는 아무 작업도 하지 않습니다.
-      if (err.name === 'AbortError') return;
-      console.warn("일정 공유 실패:", err);
-    }
-  }
+        const copyText = `${shareTitle}\n${shareText}\n앱에서 확인하기:\n${shareUrl}`;
 
-  // 공유 메뉴를 지원하지 않는 브라우저에서는 내용과 링크를 복사합니다.
-  const copyText = `${title}\n${text}\n\n앱에서 확인하기:\n${url}`;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(copyText);
+          } else {
+            const textarea = document.createElement('textarea');
+            textarea.value = copyText;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
 
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(copyText);
-    } else {
-      const textarea = document.createElement('textarea');
-      textarea.value = copyText;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
+            const copied = document.execCommand('copy');
+            textarea.remove();
 
-      const copied = document.execCommand('copy');
-      textarea.remove();
+            if (!copied) throw new Error('복사에 실패했습니다.');
+          }
 
-      if (!copied) throw new Error('복사에 실패했습니다.');
-    }
-
-    alert("일정 내용과 링크를 복사했습니다. 카카오톡 대화창에 붙여넣어 공유해주세요.");
-  } catch (err) {
-    console.error("일정 복사 실패:", err);
-    alert("공유에 실패했습니다. HTTPS 주소로 접속한 뒤 다시 시도해주세요.");
-  }
-},
-
+          alert("일정 내용을 복사했습니다. 카카오톡 대화창에 붙여넣어 공유해주세요.");
+        } catch (err) {
+          console.error("일정 복사 실패:", err);
+          window.prompt("아래 내용을 복사해 카카오톡으로 공유해주세요:", copyText);
+        }
+      },
       deleteSchedule(scheduleId) {
         if (!isAdminMode) return;
         const sch = appState.schedules.find(s => s.id === scheduleId);
@@ -1702,12 +1669,10 @@ async shareSchedule(scheduleId) {
           alert("의용소방대 가입코드가 올바르지 않습니다. (1190)");
           return;
         }
-
         appState.members = Array.isArray(appState.members) ? appState.members : [];
         let fullPhone = cleanPhone.length === 11
           ? `${cleanPhone.slice(0,3)}-${cleanPhone.slice(3,7)}-${cleanPhone.slice(7)}`
           : `010-0000-${p4}`;
-
         let member = appState.members.find(m => {
           const mClean = (m.phone || '').replace(/[^0-9]/g, '');
           return m.name.trim() === name && mClean.endsWith(p4);
@@ -1728,7 +1693,6 @@ async shareSchedule(scheduleId) {
           if (cleanPhone.length >= 8) member.phone = fullPhone;
           if (address) member.address = address;
         }
-
         persistCurrentUser(member);
         this.closeAuthModal();
         App.closeFirstScreen();
@@ -1933,13 +1897,11 @@ async shareSchedule(scheduleId) {
 
     document.addEventListener("DOMContentLoaded", () => {
       App.init();
-
       ['authInputName', 'authInputPhone4', 'authInputAddress', 'authInputCode'].forEach(id => {
         document.getElementById(id)?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') Auth.submitAuth();
         });
       });
-
       document.getElementById('inputAdminPin')?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') Admin.verifyPin();
       });
