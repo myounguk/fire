@@ -441,7 +441,10 @@
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 max-w-md mx-auto px-2 py-1.5 flex items-center justify-around shadow-2xl">
     <button onclick="App.switchTab('situation')" id="nav-situation" class="nav-btn flex-1 py-1.5 flex flex-col items-center justify-center text-red-500 transition">
       <i class="fa-solid fa-tower-broadcast text-lg mb-0.5"></i>
-      <span class="text-[10px] font-bold">상황실</span>
+      <span class="text-[10px] font-bold flex items-center justify-center">
+  상황실
+  <span id="noticeNavBadge" class="hidden ml-1 min-w-[14px] h-[14px] px-1 rounded-full bg-red-600 text-white text-[8px] font-black items-center justify-center leading-none"></span>
+</span>
     </button>
     <button onclick="App.switchTab('schedule')" id="nav-schedule" class="nav-btn flex-1 py-1.5 flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 transition">
       <i class="fa-solid fa-calendar-days text-lg mb-0.5"></i>
