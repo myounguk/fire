@@ -17,9 +17,11 @@
   <meta property="og:title" content="서귀포 남성직할대">
   <meta property="og:description" content="실시간 비상출동 소집, 일정 관리, 회비 및 대원 통합관리시스템">
   <meta property="og:image" content="./logo.png">
+
   <!-- Tailwind CSS & FontAwesome -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -44,32 +46,40 @@
       }
     }
   </script>
+
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
     * {
       font-family: 'Pretendard', sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       box-sizing: border-box;
     }
+
     input, textarea, select {
       user-select: auto;
     }
+
     .scrollbar-none::-webkit-scrollbar {
       display: none;
     }
+
     .scrollbar-none {
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
     @keyframes pulse-fast {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.85; transform: scale(1.02); }
     }
+
     .animate-pulse-fast {
       animation: pulse-fast 1.5s infinite ease-in-out;
     }
-    /* 아이폰(iOS WebKit) & 안드로이드 날짜/시간 피커 완벽 통일 대응 */
+
+    /* 아이폰(iOS WebKit) & 안드로이드 날짜/시간 피커 대응 */
     input[type="date"],
     input[type="time"] {
       -webkit-appearance: none;
@@ -79,6 +89,7 @@
       text-align: center;
       line-height: normal;
     }
+
     input[type="date"]::-webkit-calendar-picker-indicator,
     input[type="time"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
@@ -86,10 +97,12 @@
       opacity: 0.6;
       transition: opacity 0.2s;
     }
+
     input[type="date"]::-webkit-calendar-picker-indicator:hover,
     input[type="time"]::-webkit-calendar-picker-indicator:hover {
       opacity: 1;
     }
+
     /* iOS Safari 내부 텍스트 정렬 보정 */
     input[type="date"]::-webkit-date-and-time-value,
     input[type="time"]::-webkit-date-and-time-value {
@@ -97,9 +110,10 @@
     }
   </style>
 </head>
+
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 overflow-x-hidden selection:bg-red-500 selection:text-white">
   
-  <!-- 안드로이드 전용 정식 앱 설치 배너 -->
+  <!-- 안드로이드 전용 앱 설치 배너 -->
   <div id="pwaInstallBanner" class="hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-4 py-2.5 shadow-xl flex items-center justify-between">
     <div class="flex items-center space-x-2.5">
       <i class="fa-solid fa-mobile-screen-button text-base"></i>
@@ -115,7 +129,7 @@
     </div>
   </div>
 
-  <!-- ================= 최상단 고정 헤더 ================= -->
+  <!-- 최상단 고정 헤더 -->
   <header class="fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 pb-2.5 flex items-center justify-between shadow-lg"
           style="padding-top: max(env(safe-area-inset-top), 12px);">
     <div class="flex items-center space-x-2 min-w-0 shrink">
@@ -152,9 +166,10 @@
       </button>
     </div>
   </header>
+
   <div style="height: calc(env(safe-area-inset-top, 0px) + 54px);"></div>
 
-  <!-- ================= 링크 접속 시 첫 화면 ================= -->
+  <!-- 링크 접속 시 첫 화면 -->
   <div id="firstLandingScreen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between items-center p-6 text-center overflow-y-auto">
     <div class="w-full pt-6 flex justify-end"></div>
     <div class="my-auto max-w-xs w-full flex flex-col items-center">
@@ -193,7 +208,7 @@
     </div>
   </div>
 
-  <!-- ================= 실시간 긴급출동 최상단 배너 ================= -->
+  <!-- 실시간 긴급출동 최상단 배너 -->
   <div id="activeEmergencyBanner" class="hidden px-4 pt-3">
     <div class="relative overflow-hidden bg-gradient-to-r from-red-950 via-red-900 to-slate-900 border-2 border-red-500 rounded-2xl p-4 shadow-2xl animate-pulse-fast">
       <div class="absolute -right-6 -bottom-6 opacity-10 text-white pointer-events-none text-9xl">
@@ -247,10 +262,10 @@
     </div>
   </div>
 
-  <!-- ================= 메인 뷰 컨테이너 ================= -->
+  <!-- 메인 뷰 컨테이너 -->
   <main class="max-w-md mx-auto px-4 py-4 space-y-5">
     
-    <!-- 1. [상황실] 탭 콘텐츠 -->
+    <!-- 1. 상황실 탭 -->
     <section id="tab-situation" class="space-y-4">
       <div id="adminEmergencyIssuer" class="hidden bg-slate-900 border border-red-900/60 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
@@ -339,10 +354,9 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2.5">
           <h3 class="font-extrabold text-sm text-white flex items-center">
-  <i class="fa-solid fa-bullhorn text-amber-400 mr-2"></i>
-  <span>공무 공지사항</span>
-  <span id="noticeTitleBadge" class="hidden ml-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-black items-center justify-center leading-none"></span>
-</h3>
+            <i class="fa-solid fa-bullhorn text-amber-400 mr-2"></i>공무 공지사항
+            <span id="noticeTitleBadge" class="hidden ml-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-black items-center justify-center leading-none"></span>
+          </h3>
           <button id="btnAdminAddNotice" onclick="Admin.openNoticeModal()" class="hidden text-xs text-amber-400 font-bold hover:underline">
             + 공지작성
           </button>
@@ -351,7 +365,7 @@
       </div>
     </section>
 
-    <!-- 2. [일정 및 출결] 탭 콘텐츠 -->
+    <!-- 2. 일정 및 출결 탭 -->
     <section id="tab-schedule" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
@@ -369,7 +383,7 @@
       </div>
     </section>
 
-    <!-- 3. [회비 및 결산] 탭 콘텐츠 -->
+    <!-- 3. 회비 및 결산 탭 -->
     <section id="tab-dues" class="hidden space-y-4">
       <div class="bg-gradient-to-br from-slate-900 to-navy-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2">
@@ -406,7 +420,7 @@
       </div>
     </section>
 
-    <!-- 4. [대원 관리] 탭 콘텐츠 -->
+    <!-- 4. 대원 관리 탭 -->
     <section id="tab-members" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3">
@@ -437,14 +451,14 @@
     </section>
   </main>
 
-  <!-- ================= 하단 네비게이션 탭 바 ================= -->
+  <!-- 하단 네비게이션 탭 바 -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 max-w-md mx-auto px-2 py-1.5 flex items-center justify-around shadow-2xl">
     <button onclick="App.switchTab('situation')" id="nav-situation" class="nav-btn flex-1 py-1.5 flex flex-col items-center justify-center text-red-500 transition">
       <i class="fa-solid fa-tower-broadcast text-lg mb-0.5"></i>
       <span class="text-[10px] font-bold flex items-center justify-center">
-  상황실
-  <span id="noticeNavBadge" class="hidden ml-1 min-w-[14px] h-[14px] px-1 rounded-full bg-red-600 text-white text-[8px] font-black items-center justify-center leading-none"></span>
-</span>
+        상황실
+        <span id="noticeNavBadge" class="hidden ml-1 min-w-[14px] h-[14px] px-1 rounded-full bg-red-600 text-white text-[8px] font-black items-center justify-center leading-none"></span>
+      </span>
     </button>
     <button onclick="App.switchTab('schedule')" id="nav-schedule" class="nav-btn flex-1 py-1.5 flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 transition">
       <i class="fa-solid fa-calendar-days text-lg mb-0.5"></i>
@@ -460,7 +474,7 @@
     </button>
   </nav>
 
-  <!-- ================= 모달 1: 대원 실명 인증 ================= -->
+  <!-- 모달 1: 대원 실명 인증 -->
   <div id="modalAuth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -507,7 +521,7 @@
     </div>
   </div>
 
-  <!-- ================= 모달 2: 관리자 모드 PIN 인증 ================= -->
+  <!-- 모달 2: 관리자 모드 PIN 인증 -->
   <div id="modalAdminPin" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
       <div class="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 mx-auto flex items-center justify-center text-amber-400 text-xl">
@@ -529,7 +543,7 @@
     </div>
   </div>
 
-  <!-- ================= 모달 3: 대원 상세 정보 열람 및 개인정보 수정 ================= -->
+  <!-- 모달 3: 대원 상세 정보 -->
   <div id="memberDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -590,7 +604,7 @@
     </div>
   </div>
 
-  <!-- ================= 모달 4: 관리자 신규 대원 등록 ================= -->
+  <!-- 모달 4: 관리자 신규 대원 등록 -->
   <div id="modalMemberEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -637,7 +651,7 @@
     </div>
   </div>
 
-  <!-- ================= 모달 5: 관리자 일정 등록 ================= -->
+  <!-- 모달 5: 관리자 일정 등록 -->
   <div id="modalScheduleEdit" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -655,7 +669,6 @@
                  class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl px-3.5 text-white font-bold text-xs focus:border-blue-500 focus:outline-none">
         </div>
         
-        <!-- 날짜 및 시간 -->
         <div class="grid grid-cols-2 gap-3.5">
           <div class="min-w-0">
             <label class="block text-slate-300 font-bold mb-1.5">날짜 선택</label>
@@ -690,17 +703,18 @@
     </div>
   </div>
 
-  <!-- ================= JAVASCRIPT & FIREBASE CONFIG MODULE ================= -->
+  <!-- JAVASCRIPT & FIREBASE CONFIG -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { 
-      getFirestore, 
-      doc, 
-      setDoc, 
-      onSnapshot 
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     let deferredInstallPrompt = null;
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -759,6 +773,7 @@
     const LOCAL_USER_KEY = "sgp_fire_user";
     const AUTH_DONE_KEY = "sgp_fire_auth_done";
     const FIRESTORE_DOC_PATH = "sgp_fire_brigade/main_state";
+
     const RANK_WEIGHT = {
       "대장": 1,
       "부대장": 2,
@@ -821,7 +836,15 @@
 
     function setAuthCookie(userObj) {
       try {
-        const val = userObj ? encodeURIComponent(JSON.stringify({ id: userObj.id, name: userObj.name, rank: userObj.rank || '대원', phone: userObj.phone || '', address: userObj.address || '' })) : '';
+        const val = userObj
+          ? encodeURIComponent(JSON.stringify({
+              id: userObj.id,
+              name: userObj.name,
+              rank: userObj.rank || '대원',
+              phone: userObj.phone || '',
+              address: userObj.address || ''
+            }))
+          : '';
         const maxAge = userObj ? 60 * 60 * 24 * 365 : 0;
         document.cookie = `${AUTH_DONE_KEY}=${val}; max-age=${maxAge}; path=/; SameSite=Lax`;
       } catch (e) {}
@@ -853,12 +876,21 @@
     }
 
     function loadPersistedUser() {
-      const fromLocal = safeParse((() => { try { return localStorage.getItem(LOCAL_USER_KEY); } catch (e) { return null; } })(), null);
+      const fromLocal = safeParse((() => {
+        try { return localStorage.getItem(LOCAL_USER_KEY); }
+        catch (e) { return null; }
+      })(), null);
       if (fromLocal && fromLocal.name) return fromLocal;
-      const fromSession = safeParse((() => { try { return sessionStorage.getItem(LOCAL_USER_KEY); } catch (e) { return null; } })(), null);
+
+      const fromSession = safeParse((() => {
+        try { return sessionStorage.getItem(LOCAL_USER_KEY); }
+        catch (e) { return null; }
+      })(), null);
       if (fromSession && fromSession.name) return fromSession;
+
       const fromCookie = getAuthCookie();
       if (fromCookie && fromCookie.name) return fromCookie;
+
       return null;
     }
 
@@ -887,6 +919,7 @@
     let isAdminMode = sessionStorage.getItem("sgp_admin_mode") === "true";
     let db = null;
     let isFirebaseActive = false;
+    let hasLoadedFirestoreSnapshot = false;
 
     function initFirebase() {
       if (firebaseConfig.apiKey && firebaseConfig.projectId) {
@@ -895,8 +928,12 @@
           db = getFirestore(app);
           isFirebaseActive = true;
           document.getElementById('syncStatusText').textContent = "실시간";
+
           const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
+
           onSnapshot(stateDocRef, (snap) => {
+            hasLoadedFirestoreSnapshot = true;
+
             if (snap.exists()) {
               appState = normalizeState(snap.data());
               localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
@@ -919,11 +956,12 @@
 
     async function syncState() {
       appState = normalizeState(appState);
+
       const monthlyDues = Number(appState.duesSummary.monthlyDues) || 20000;
       const baseBalance = Number(appState.duesSummary.baseBalance) || 0;
       const paidMembers = appState.members.filter(m => Boolean(m.paid));
       const calculatedDeposit = paidMembers.length * monthlyDues;
-      
+
       appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       
@@ -935,24 +973,27 @@
           console.error("Firestore 동기화 실패:", e);
         }
       }
+
       App.renderAll();
     }
 
     window.App = {
       currentTab: 'situation',
-      init() {
-  currentUser = loadPersistedUser();
-  initFirebase();
-  this.updateUserUI();
-  this.checkInitialLanding();
 
-  // 앱을 열 때 로컬 기본값을 Firebase에 올리지 않습니다.
-  // 실제 데이터는 initFirebase()의 onSnapshot에서 불러옵니다.
-  this.renderAll();
-},
+      init() {
+        currentUser = loadPersistedUser();
+        initFirebase();
+        this.updateUserUI();
+        this.checkInitialLanding();
+
+        // 앱 시작 시 로컬 기본값으로 Firebase 데이터를 덮어쓰지 않습니다.
+        this.renderAll();
+      },
+
       checkInitialLanding() {
         const landing = document.getElementById('firstLandingScreen');
         const authModal = document.getElementById('modalAuth');
+
         if (currentUser && currentUser.name) {
           landing.classList.add('hidden');
           authModal.classList.add('hidden');
@@ -961,18 +1002,24 @@
           landing.classList.remove('hidden');
         }
       },
+
       openFirstScreen() {
         document.getElementById('firstLandingScreen').classList.remove('hidden');
       },
+
       closeFirstScreen() {
         document.getElementById('firstLandingScreen').classList.add('hidden');
       },
+
       switchTab(tabId) {
         this.currentTab = tabId;
+
         ['situation', 'schedule', 'dues', 'members'].forEach(t => {
           const el = document.getElementById(`tab-${t}`);
           const navBtn = document.getElementById(`nav-${t}`);
+
           if (el) el.classList.toggle('hidden', t !== tabId);
+
           if (navBtn) {
             if (t === tabId) {
               navBtn.classList.remove('text-slate-400');
@@ -983,11 +1030,17 @@
             }
           }
         });
+
+        if (tabId === 'situation' && window.EmergencyApp) {
+          setTimeout(() => EmergencyApp.observeNotices(), 0);
+        }
       },
+
       updateUserUI() {
         const badge = document.getElementById('userProfileBadge');
         const loginBtn = document.getElementById('btnLoginModal');
         const headerName = document.getElementById('headerUserName');
+
         if (currentUser) {
           badge.classList.remove('hidden');
           badge.classList.add('flex');
@@ -998,8 +1051,10 @@
           badge.classList.remove('flex');
           loginBtn.classList.remove('hidden');
         }
+
         this.updateAdminUI();
       },
+
       updateAdminUI() {
         const toggleBtn = document.getElementById('adminToggleBtn');
         const adminIssuer = document.getElementById('adminEmergencyIssuer');
@@ -1008,9 +1063,11 @@
         const btnMember = document.getElementById('btnAdminAddMember');
         const resetSection = document.getElementById('adminDataResetSection');
         const exportBtn = document.getElementById('adminExportDuesBtn');
+
         if (isAdminMode) {
           toggleBtn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-400');
           toggleBtn.classList.remove('bg-slate-800', 'text-slate-300');
+
           if (adminIssuer) adminIssuer.classList.remove('hidden');
           if (btnNotice) btnNotice.classList.remove('hidden');
           if (btnSchedule) btnSchedule.classList.remove('hidden');
@@ -1020,6 +1077,7 @@
         } else {
           toggleBtn.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-400');
           toggleBtn.classList.add('bg-slate-800', 'text-slate-300');
+
           if (adminIssuer) adminIssuer.classList.add('hidden');
           if (btnNotice) btnNotice.classList.add('hidden');
           if (btnSchedule) btnSchedule.classList.add('hidden');
@@ -1028,6 +1086,7 @@
           if (exportBtn) exportBtn.classList.add('hidden');
         }
       },
+
       renderAll() {
         EmergencyApp.render();
         ScheduleApp.render();
@@ -1037,17 +1096,116 @@
     };
 
     window.EmergencyApp = {
+      noticeObserver: null,
+
+      updateNoticeBadges() {
+        const notices = Array.isArray(appState.notices) ? appState.notices : [];
+        const userId = currentUser && currentUser.id;
+
+        const unreadCount = userId
+          ? notices.filter(notice =>
+              Number(notice.createdAt) > 0 &&
+              !(notice.readBy && notice.readBy[userId])
+            ).length
+          : 0;
+
+        const badgeText = unreadCount > 99 ? '99+' : String(unreadCount);
+        const badges = [
+          document.getElementById('noticeTitleBadge'),
+          document.getElementById('noticeNavBadge')
+        ];
+
+        badges.forEach(badge => {
+          if (!badge) return;
+
+          if (unreadCount > 0) {
+            badge.textContent = badgeText;
+            badge.classList.remove('hidden');
+            badge.classList.add('inline-flex');
+          } else {
+            badge.textContent = '';
+            badge.classList.add('hidden');
+            badge.classList.remove('inline-flex');
+          }
+        });
+      },
+
+      observeNotices() {
+        const container = document.getElementById('noticeListContainer');
+        if (!container) return;
+        if (!('IntersectionObserver' in window)) return;
+
+        if (!this.noticeObserver) {
+          this.noticeObserver = new IntersectionObserver((entries) => {
+            const visibleNoticeIds = entries
+              .filter(entry => entry.isIntersecting)
+              .map(entry => entry.target.getAttribute('data-notice-id'))
+              .filter(Boolean);
+
+            if (visibleNoticeIds.length > 0) {
+              this.markNoticesAsRead(visibleNoticeIds);
+            }
+          }, {
+            threshold: 0.1
+          });
+        }
+
+        this.noticeObserver.disconnect();
+
+        container.querySelectorAll('[data-notice-id]').forEach(noticeElement => {
+          this.noticeObserver.observe(noticeElement);
+        });
+      },
+
+      markNoticesAsRead(noticeIds) {
+        if (!currentUser || !currentUser.id) return;
+
+        // Firebase의 최신 자료를 받기 전에는 읽음 정보를 저장하지 않습니다.
+        if (isFirebaseActive && !hasLoadedFirestoreSnapshot) return;
+
+        const ids = new Set(noticeIds.map(id => String(id)));
+        const userId = currentUser.id;
+        const notices = Array.isArray(appState.notices) ? appState.notices : [];
+        let changed = false;
+
+        notices.forEach(notice => {
+          if (!Number(notice.createdAt)) return;
+          if (!ids.has(String(notice.id))) return;
+
+          if (
+            !notice.readBy ||
+            typeof notice.readBy !== 'object' ||
+            Array.isArray(notice.readBy)
+          ) {
+            notice.readBy = {};
+          }
+
+          if (notice.readBy[userId]) return;
+
+          notice.readBy[userId] = true;
+          changed = true;
+        });
+
+        if (changed) {
+          syncState();
+        } else {
+          this.updateNoticeBadges();
+        }
+      },
+
       render() {
         const emg = appState.activeEmergency;
         const banner = document.getElementById('activeEmergencyBanner');
         const cancelBtn = document.getElementById('btnCancelDispatch');
         const rosterCard = document.getElementById('situationRosterCard');
         const standbyCard = document.getElementById('standbyStatusCard');
+
         if (emg && emg.active) {
           if (banner) banner.classList.remove('hidden');
           if (cancelBtn) cancelBtn.classList.remove('hidden');
           if (rosterCard) rosterCard.classList.remove('hidden');
           if (standbyCard) standbyCard.classList.add('hidden');
+
           document.getElementById('emgBannerTitle').textContent = emg.title;
           document.getElementById('emgBannerLocation').textContent = emg.location;
           document.getElementById('emgBannerDesc').textContent = emg.desc || '지시사항 없음';
@@ -1058,14 +1216,25 @@
           document.getElementById('emgKakaoMapBtn').href = mapUrl;
           
           const myStatusSpan = document.getElementById('myCurrentEmgStatus');
+
           if (currentUser && emg.responses && emg.responses[currentUser.id]) {
             const st = emg.responses[currentUser.id];
-            myStatusSpan.textContent = st === 'arrived' ? '현장 도착' : st === 'moving' ? '출동 이동중' : '출동 불가';
-            myStatusSpan.className = st === 'arrived' ? 'text-emerald-400 font-extrabold text-xs' : st === 'moving' ? 'text-blue-400 font-extrabold text-xs' : 'text-slate-400 font-extrabold text-xs';
+            myStatusSpan.textContent = st === 'arrived'
+              ? '현장 도착'
+              : st === 'moving'
+                ? '출동 이동중'
+                : '출동 불가';
+
+            myStatusSpan.className = st === 'arrived'
+              ? 'text-emerald-400 font-extrabold text-xs'
+              : st === 'moving'
+                ? 'text-blue-400 font-extrabold text-xs'
+                : 'text-slate-400 font-extrabold text-xs';
           } else {
             myStatusSpan.textContent = '미응답';
             myStatusSpan.className = 'text-amber-300 font-extrabold text-xs';
           }
+
           this.renderRoster();
         } else {
           if (banner) banner.classList.add('hidden');
@@ -1073,18 +1242,24 @@
           if (rosterCard) rosterCard.classList.add('hidden');
           if (standbyCard) standbyCard.classList.remove('hidden');
         }
-        
+
         this.renderNotices();
       },
+
       renderRoster() {
         const emg = appState.activeEmergency;
         const responses = (emg && emg.responses) ? emg.responses : {};
         const members = Array.isArray(appState.members) ? appState.members : [];
+
         let arrived = [];
         let moving = [];
         let unavailable = [];
         let noResponse = [];
-        const sortedMembers = [...members].sort((a,b) => (RANK_WEIGHT[a.rank] || 99) - (RANK_WEIGHT[b.rank] || 99));
+
+        const sortedMembers = [...members].sort(
+          (a, b) => (RANK_WEIGHT[a.rank] || 99) - (RANK_WEIGHT[b.rank] || 99)
+        );
+
         sortedMembers.forEach(m => {
           const resp = responses[m.id];
           if (resp === 'arrived') arrived.push(m);
@@ -1092,11 +1267,14 @@
           else if (resp === 'unavailable') unavailable.push(m);
           else noResponse.push(m);
         });
+
         document.getElementById('countArrived').textContent = arrived.length;
         document.getElementById('countMoving').textContent = moving.length;
         document.getElementById('countUnavailable').textContent = unavailable.length;
         document.getElementById('countNoResponse').textContent = noResponse.length;
+
         const container = document.getElementById('tacticalRosterContainer');
+
         container.innerHTML = `
           <div class="p-2.5 rounded-xl bg-slate-950 border border-emerald-900/40">
             <div class="text-emerald-400 font-bold mb-1.5 flex items-center justify-between">
@@ -1138,14 +1316,20 @@
           </div>
         `;
       },
+
       renderNotices() {
         const container = document.getElementById('noticeListContainer');
-        if (!appState.notices || appState.notices.length === 0) {
+        const notices = Array.isArray(appState.notices) ? appState.notices : [];
+
+        if (notices.length === 0) {
           container.innerHTML = '<p class="text-xs text-slate-500 py-2">등록된 공지사항이 없습니다.</p>';
+          this.updateNoticeBadges();
+          this.observeNotices();
           return;
         }
-        container.innerHTML = appState.notices.map(n => `
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+
+        container.innerHTML = notices.map(n => `
+          <div data-notice-id="${n.id}" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
             <div class="flex items-center justify-between mb-1">
               <span class="font-extrabold text-white text-xs">${n.title}</span>
               <div class="flex items-center space-x-2 shrink-0">
@@ -1160,42 +1344,55 @@
             <p class="text-slate-300 text-[11px] whitespace-pre-line leading-relaxed">${n.content}</p>
           </div>
         `).join('');
+
+        this.updateNoticeBadges();
+        this.observeNotices();
       },
+
       deleteNotice(noticeId) {
         if (!isAdminMode) return;
+
         const n = (appState.notices || []).find(item => item.id === noticeId);
         const title = n ? `[${n.title}]` : "해당";
+
         if (confirm(`${title} 공지사항을 정말 삭제하시겠습니까?`)) {
           appState.notices = (appState.notices || []).filter(item => item.id !== noticeId);
           syncState();
           alert("공지사항이 삭제되었습니다.");
         }
       },
+
       respond(statusType) {
         if (!currentUser) {
           alert("출동 응답은 '대원인증(로그인)' 후 가능합니다.");
           Auth.openAuthModal();
           return;
         }
+
         if (!appState.activeEmergency || !appState.activeEmergency.active) {
           alert("현재 활성화된 긴급출동 상황이 없습니다.");
           return;
         }
+
         if (!appState.activeEmergency.responses) {
           appState.activeEmergency.responses = {};
         }
+
         appState.activeEmergency.responses[currentUser.id] = statusType;
         syncState();
       },
+
       issueDispatch(e) {
         e.preventDefault();
         if (!isAdminMode) return;
+
         const type = document.getElementById('inputEmgType').value;
         const title = document.getElementById('inputEmgTitle').value.trim();
         const location = document.getElementById('inputEmgLocation').value.trim();
         const desc = document.getElementById('inputEmgDesc').value.trim();
         const now = new Date();
         const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} 발령`;
+
         appState.activeEmergency = {
           active: true,
           type,
@@ -1205,11 +1402,14 @@
           timestamp: timeStr,
           responses: {}
         };
+
         syncState();
         alert("🚨 전 대원 긴급출동 비상발령이 전송되었습니다!");
       },
+
       clearDispatch() {
         if (!isAdminMode) return;
+
         if (confirm("현재 출동 상황을 종료하고 집계를 해제하시겠습니까?")) {
           appState.activeEmergency = {
             active: false,
@@ -1222,6 +1422,7 @@
 
     window.ScheduleApp = {
       expandedSchedules: new Set(),
+
       toggleAttendees(schId) {
         if (this.expandedSchedules.has(schId)) {
           this.expandedSchedules.delete(schId);
@@ -1230,25 +1431,31 @@
         }
         this.render();
       },
+
       render() {
         const container = document.getElementById('scheduleListContainer');
         if (!container) return;
+
         const members = Array.isArray(appState.members) ? appState.members : [];
+
         if (!appState.schedules || appState.schedules.length === 0) {
           container.innerHTML = '<p class="text-xs text-slate-500 py-3 text-center">등록된 일정이 없습니다.</p>';
           return;
         }
+
         container.innerHTML = appState.schedules.map(sch => {
           const attendees = sch.attendees || {};
           const attendList = [];
           const subList = [];
           const absentList = [];
+
           Object.entries(attendees).forEach(([uid, data]) => {
             const mem = members.find(m => m.id === uid);
             const name = mem ? mem.name : (data.name || '대원');
             const rank = mem ? mem.rank : (data.rank || '대원');
             const type = typeof data === 'object' ? data.type : data;
             const subFor = typeof data === 'object' ? data.subFor : '';
+
             if (type === 'join' || type === 'attend') {
               attendList.push({ name, rank, full: `[${rank}] ${name}` });
             } else if (type === 'sub') {
@@ -1258,9 +1465,13 @@
               absentList.push({ name, rank, full: `[${rank}] ${name}` });
             }
           });
-          const myAttData = (currentUser && attendees[currentUser.id]) ? attendees[currentUser.id] : null;
+
+          const myAttData = (currentUser && attendees[currentUser.id])
+            ? attendees[currentUser.id]
+            : null;
           const myAtt = typeof myAttData === 'object' ? myAttData?.type : myAttData;
           const isExpanded = this.expandedSchedules.has(sch.id);
+
           return `
             <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 text-xs shadow-md">
               <div class="flex items-start justify-between">
@@ -1360,16 +1571,20 @@
           `;
         }).join('');
       },
+
       submitAttendance(scheduleId, type) {
         if (!currentUser) {
           alert("출결 등록은 '대원인증(로그인)' 후 가능합니다.");
           Auth.openAuthModal();
           return;
         }
+
         const sch = appState.schedules.find(s => s.id === scheduleId);
         if (!sch) return;
         if (!sch.attendees) sch.attendees = {};
+
         let subFor = '';
+
         if (type === 'sub') {
           subFor = prompt("어느 대원 대신 참석하시나요? (불참 대원 성명 입력)") || '';
           if (!subFor.trim()) {
@@ -1377,14 +1592,17 @@
             return;
           }
         }
+
         sch.attendees[currentUser.id] = {
           type,
           subFor: subFor.trim(),
           name: currentUser.name,
           rank: currentUser.rank || '대원'
         };
+
         syncState();
       },
+
       async shareSchedule(scheduleId) {
         if (!isAdminMode) return;
 
@@ -1443,10 +1661,13 @@
           window.prompt("아래 내용을 복사해 카카오톡으로 공유해주세요:", copyText);
         }
       },
+
       deleteSchedule(scheduleId) {
         if (!isAdminMode) return;
+
         const sch = appState.schedules.find(s => s.id === scheduleId);
         const title = sch ? `[${sch.title}]` : "해당";
+
         if (confirm(`${title} 일정을 정말 삭제하시겠습니까?`)) {
           appState.schedules = appState.schedules.filter(s => s.id !== scheduleId);
           syncState();
@@ -1466,10 +1687,14 @@
         if (appState.duesSummary) appState.duesSummary.totalBalance = total;
         
         document.getElementById('totalDuesBalance').textContent = `₩ ${total.toLocaleString()}`;
-        const rate = members.length > 0 ? Math.round((paidCount / members.length) * 100) : 0;
+
+        const rate = members.length > 0
+          ? Math.round((paidCount / members.length) * 100)
+          : 0;
         document.getElementById('monthlyPaidRate').textContent = `${rate}% (${paidCount}/${members.length}명)`;
         
         const container = document.getElementById('duesRosterContainer');
+
         container.innerHTML = members.map(m => `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
             <div class="flex items-center space-x-2">
@@ -1490,22 +1715,27 @@
           </div>
         `).join('');
       },
+
       togglePaid(memberId) {
         if (!isAdminMode) return;
+
         const m = appState.members.find(x => x.id === memberId);
         if (!m) return;
+
         m.paid = !m.paid;
-        m.paidDate = m.paid ? new Date().toISOString().slice(0,10) : null;
+        m.paidDate = m.paid ? new Date().toISOString().slice(0, 10) : null;
         syncState();
       },
+
       exportToExcel() {
         if (!isAdminMode) {
           alert("관리자만 회비 명부를 다운로드할 수 있습니다.");
           return;
         }
+
         const members = Array.isArray(appState.members) ? appState.members : [];
         const now = new Date();
-        const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+        const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
         const paidCount = members.filter(m => Boolean(m.paid)).length;
         const total = appState.duesSummary?.totalBalance || 0;
         
@@ -1534,8 +1764,11 @@
       render() {
         const members = Array.isArray(appState.members) ? appState.members : [];
         document.getElementById('totalMemberCount').textContent = members.length;
+
         const container = document.getElementById('membersListContainer');
-        const sorted = [...members].sort((a,b) => (RANK_WEIGHT[a.rank] || 99) - (RANK_WEIGHT[b.rank] || 99));
+        const sorted = [...members].sort(
+          (a, b) => (RANK_WEIGHT[a.rank] || 99) - (RANK_WEIGHT[b.rank] || 99)
+        );
         
         container.innerHTML = sorted.map(m => `
           <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition cursor-pointer active:scale-[0.99]"
@@ -1573,22 +1806,32 @@
           </div>
         `).join('');
       },
+
       deleteMember(memberId) {
         if (!isAdminMode) return;
+
         const member = (appState.members || []).find(m => m.id === memberId);
         const label = member ? `[${member.rank || '대원'} ${member.name}]` : "해당";
+
         if (confirm(`${label} 대원을 명부에서 정말 삭제하시겠습니까?`)) {
           appState.members = (appState.members || []).filter(m => m.id !== memberId);
           syncState();
           alert("대원이 명부에서 삭제되었습니다.");
         }
       },
+
       openMemberDetail(memberId) {
         const members = Array.isArray(appState.members) ? appState.members : [];
         const member = members.find(m => m.id === memberId);
         if (!member) return;
-        const isSelf = currentUser && (currentUser.id === member.id || (currentUser.phone || '').replace(/[^0-9]/g, '') === (member.phone || '').replace(/[^0-9]/g, ''));
+
+        const isSelf = currentUser && (
+          currentUser.id === member.id ||
+          (currentUser.phone || '').replace(/[^0-9]/g, '') ===
+          (member.phone || '').replace(/[^0-9]/g, '')
+        );
         const canEdit = isAdminMode || isSelf;
+
         document.getElementById('detailMemberId').value = member.id;
         document.getElementById('detailMemName').value = member.name;
         document.getElementById('detailMemRole').value = member.rank || '대원';
@@ -1602,6 +1845,7 @@
         
         const badge = document.getElementById('detailEditBadge');
         const saveBtn = document.getElementById('detailSaveBtn');
+
         if (canEdit) {
           badge.innerText = isSelf ? "내 정보 수정 가능" : "관리자 권한 수정 가능";
           badge.className = "text-[10px] text-orange-400 font-bold";
@@ -1611,33 +1855,41 @@
           badge.className = "text-[10px] text-slate-400";
           saveBtn.classList.add('hidden');
         }
+
         const modal = document.getElementById('memberDetailModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       },
+
       closeMemberDetail() {
         const modal = document.getElementById('memberDetailModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       },
+
       saveMemberDetail() {
         const id = document.getElementById('detailMemberId').value;
         const member = (appState.members || []).find(m => m.id === id);
         if (!member) return;
+
         const rank = document.getElementById('detailMemRole').value;
         const phone = document.getElementById('detailMemPhone').value.trim();
         const address = document.getElementById('detailMemAddress').value.trim();
+
         if (phone.length < 8) {
           alert("올바른 연락처를 입력해주세요.");
           return;
         }
+
         member.rank = rank;
         member.phone = phone;
         member.address = address;
+
         if (currentUser && currentUser.id === member.id) {
           persistCurrentUser({ ...currentUser, rank, phone, address });
           App.updateUserUI();
         }
+
         syncState();
         this.closeMemberDetail();
         alert("대원 정보가 성공적으로 업데이트되었습니다.");
@@ -1650,15 +1902,18 @@
         document.getElementById('modalAuth').classList.add('flex');
         setTimeout(() => document.getElementById('authInputName')?.focus(), 100);
       },
+
       closeAuthModal() {
         document.getElementById('modalAuth').classList.add('hidden');
         document.getElementById('modalAuth').classList.remove('flex');
       },
+
       startFromLanding() {
         App.closeFirstScreen();
         document.getElementById('authInputCode').value = "";
         this.openAuthModal();
       },
+
       submitAuth() {
         const name = document.getElementById('authInputName').value.trim();
         const rank = document.getElementById('authInputRank')?.value || '대원';
@@ -1673,18 +1928,23 @@
           alert("성명과 연락처(뒷 4자리 이상)를 정확히 입력하세요.");
           return;
         }
+
         if (code !== TEAM_JOIN_CODE) {
           alert("의용소방대 가입코드가 올바르지 않습니다. (1190)");
           return;
         }
+
         appState.members = Array.isArray(appState.members) ? appState.members : [];
+
         let fullPhone = cleanPhone.length === 11
-          ? `${cleanPhone.slice(0,3)}-${cleanPhone.slice(3,7)}-${cleanPhone.slice(7)}`
+          ? `${cleanPhone.slice(0, 3)}-${cleanPhone.slice(3, 7)}-${cleanPhone.slice(7)}`
           : `010-0000-${p4}`;
+
         let member = appState.members.find(m => {
           const mClean = (m.phone || '').replace(/[^0-9]/g, '');
           return m.name.trim() === name && mClean.endsWith(p4);
         });
+
         if (!member) {
           member = {
             id: 'm_' + Date.now(),
@@ -1701,6 +1961,7 @@
           if (cleanPhone.length >= 8) member.phone = fullPhone;
           if (address) member.address = address;
         }
+
         persistCurrentUser(member);
         this.closeAuthModal();
         App.closeFirstScreen();
@@ -1708,6 +1969,7 @@
         syncState();
         alert(`${member.name} 대원님, 인증 완료되었습니다.`);
       },
+
       logout() {
         if (confirm("로그아웃 하시겠습니까?")) {
           persistCurrentUser(null);
@@ -1732,12 +1994,15 @@
           setTimeout(() => document.getElementById('inputAdminPin')?.focus(), 100);
         }
       },
+
       closePinModal() {
         document.getElementById('modalAdminPin').classList.add('hidden');
         document.getElementById('modalAdminPin').classList.remove('flex');
       },
+
       verifyPin() {
         const pin = document.getElementById('inputAdminPin').value.trim();
+
         if (pin === ADMIN_MASTER_PIN) {
           isAdminMode = true;
           sessionStorage.setItem("sgp_admin_mode", "true");
@@ -1749,6 +2014,7 @@
           alert("보안 PIN 번호가 일치하지 않습니다.");
         }
       },
+
       openAddMemberModal() {
         document.getElementById('modalMemberEditTitle').textContent = '신규 대원 등록';
         document.getElementById('editMemberId').value = '';
@@ -1760,18 +2026,22 @@
         document.getElementById('modalMemberEdit').classList.remove('hidden');
         document.getElementById('modalMemberEdit').classList.add('flex');
       },
+
       closeMemberModal() {
         document.getElementById('modalMemberEdit').classList.add('hidden');
         document.getElementById('modalMemberEdit').classList.remove('flex');
       },
+
       saveMember(e) {
         e.preventDefault();
         appState.members = Array.isArray(appState.members) ? appState.members : [];
+
         const id = document.getElementById('editMemberId').value;
         const name = document.getElementById('editMemberName').value.trim();
         const rank = document.getElementById('editMemberRank').value;
         const phone = document.getElementById('editMemberPhone').value.trim();
         const address = document.getElementById('editMemberAddress').value.trim();
+
         if (id) {
           const m = appState.members.find(x => x.id === id);
           if (m) {
@@ -1791,26 +2061,32 @@
             paidDate: null
           });
         }
+
         this.closeMemberModal();
         syncState();
       },
+
       deleteCurrentMember() {
         const id = document.getElementById('editMemberId').value;
         if (!id) return;
+
         if (confirm("정말로 이 대원을 명부에서 삭제하시겠습니까?")) {
           appState.members = (appState.members || []).filter(x => x.id !== id);
           this.closeMemberModal();
           syncState();
         }
       },
+
       resetAllData() {
         if (!isAdminMode) return;
+
         if (confirm("⚠️ 모든 출동·일정 및 회비 납부 기록을 초기화하시겠습니까?\n(회비 잔액이 0원으로 리셋되며, 등록된 대원 명부는 보존됩니다)")) {
           const cleanedMembers = (appState.members || []).map(m => ({
             ...m,
             paid: false,
             paidDate: null
           }));
+
           appState = normalizeState({
             activeEmergency: {
               active: false,
@@ -1838,27 +2114,39 @@
               monthlyDues: 20000
             }
           });
+
           syncState();
           alert("✅ 출동 상황 및 회비 납부 현황(0원)이 깨끗하게 초기화되었습니다.");
         }
       },
+
       openNoticeModal() {
         const title = prompt("공지사항 제목을 입력하세요:");
         if (!title) return;
+
         const content = prompt("공지사항 내용을 입력하세요:");
         if (!content) return;
+
         appState.notices = Array.isArray(appState.notices) ? appState.notices : [];
+
         appState.notices.unshift({
           id: 'n_' + Date.now(),
           title,
           content,
-          date: new Date().toISOString().slice(0,10),
-          author: currentUser ? currentUser.rank : '관리자'
+          date: new Date().toISOString().slice(0, 10),
+          author: currentUser ? currentUser.rank : '관리자',
+          createdAt: Date.now(),
+          readBy: currentUser && currentUser.id
+            ? { [currentUser.id]: true }
+            : {}
         });
+
         syncState();
       },
+
       openScheduleModal() {
         const todayStr = new Date().toISOString().slice(0, 10);
+
         document.getElementById('schInputTitle').value = '';
         document.getElementById('schInputDate').value = todayStr;
         document.getElementById('schInputTime').value = '19:00';
@@ -1868,12 +2156,15 @@
         document.getElementById('modalScheduleEdit').classList.remove('hidden');
         document.getElementById('modalScheduleEdit').classList.add('flex');
       },
+
       closeScheduleModal() {
         document.getElementById('modalScheduleEdit').classList.add('hidden');
         document.getElementById('modalScheduleEdit').classList.remove('flex');
       },
+
       saveSchedule(e) {
         e.preventDefault();
+
         const title = document.getElementById('schInputTitle').value.trim();
         const dateVal = document.getElementById('schInputDate').value;
         const timeVal = document.getElementById('schInputTime').value;
@@ -1884,11 +2175,14 @@
           alert("필수 항목을 모두 입력해주세요.");
           return;
         }
+
         const days = ['일', '월', '화', '수', '목', '금', '토'];
         const dObj = new Date(dateVal);
         const dayOfWeek = days[dObj.getDay()];
         const formattedDate = `${dateVal} (${dayOfWeek}) ${timeVal}`;
+
         appState.schedules = Array.isArray(appState.schedules) ? appState.schedules : [];
+
         appState.schedules.unshift({
           id: 's_' + Date.now(),
           title,
@@ -1897,6 +2191,7 @@
           desc: desc || "의용소방대 정기 훈련 및 활동",
           attendees: {}
         });
+
         this.closeScheduleModal();
         syncState();
         alert("✅ 새로운 일정이 등록되었습니다.");
@@ -1905,11 +2200,13 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       App.init();
+
       ['authInputName', 'authInputPhone4', 'authInputAddress', 'authInputCode'].forEach(id => {
         document.getElementById(id)?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') Auth.submitAuth();
         });
       });
+
       document.getElementById('inputAdminPin')?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') Admin.verifyPin();
       });
