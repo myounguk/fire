@@ -887,6 +887,33 @@
     let db = null;
     let isFirebaseActive = false;
     let hasLoadedFirestoreSnapshot = false;
+
+    // 비상소집 중에는 배지 1을 표시하고, 상황 종료 시 배지를 지웁니다.
+    let lastEmergencyBadgeActive = null;
+    function updateEmergencyAppBadge() {
+      const isActive = Boolean(appState?.activeEmergency?.active);
+      if (lastEmergencyBadgeActive === isActive) return;
+
+      if (
+        typeof navigator.setAppBadge !== 'function' ||
+        typeof navigator.clearAppBadge !== 'function'
+      ) {
+        return;
+      }
+
+      lastEmergencyBadgeActive = isActive;
+      try {
+        const badgeUpdate = isActive
+          ? navigator.setAppBadge(1)
+          : navigator.clearAppBadge();
+        Promise.resolve(badgeUpdate).catch((err) => {
+          console.warn("홈 화면 아이콘 배지 업데이트 실패:", err);
+        });
+      } catch (err) {
+        console.warn("홈 화면 아이콘 배지 업데이트 실패:", err);
+      }
+    }
+
     function initFirebase() {
       if (firebaseConfig.apiKey && firebaseConfig.projectId) {
         try {
@@ -924,6 +951,7 @@
       const calculatedDeposit = paidMembers.length * monthlyDues;
       appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+      updateEmergencyAppBadge();
       
       if (isFirebaseActive && db) {
         try {
@@ -1114,6 +1142,7 @@
       },
       render() {
         const emg = appState.activeEmergency;
+        updateEmergencyAppBadge();
         const banner = document.getElementById('activeEmergencyBanner');
         const cancelBtn = document.getElementById('btnCancelDispatch');
         const rosterCard = document.getElementById('situationRosterCard');
@@ -1321,7 +1350,6 @@
         const recentBtn = document.getElementById('scheduleSortRecentBtn');
         const activeClasses = ['bg-blue-600', 'border-blue-500', 'text-white'];
         const inactiveClasses = ['bg-slate-950', 'border-slate-800', 'text-slate-400'];
-
         [[dateBtn, this.sortMode === 'date'], [recentBtn, this.sortMode === 'recent']]
           .forEach(([button, isActive]) => {
             if (!button) return;
@@ -1337,7 +1365,6 @@
         const text = String(dateText || '');
         const dateMatch = text.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
         if (!dateMatch) return Number.MAX_SAFE_INTEGER;
-
         const timeMatch = text.match(/(\d{1,2}):(\d{2})/);
         const year = Number(dateMatch[1]);
         const month = Number(dateMatch[2]);
@@ -1345,7 +1372,6 @@
         const hour = timeMatch ? Number(timeMatch[1]) : 0;
         const minute = timeMatch ? Number(timeMatch[2]) : 0;
         const timestamp = new Date(year, month - 1, day, hour, minute).getTime();
-
         return Number.isNaN(timestamp) ? Number.MAX_SAFE_INTEGER : timestamp;
       },
       getScheduleCreatedAt(schedule) {
@@ -1353,7 +1379,6 @@
         if (Number.isFinite(savedCreatedAt) && savedCreatedAt > 0) {
           return savedCreatedAt;
         }
-
         // 기존 일정 중 ID에 등록 시각이 들어 있는 일정은 그 시각을 사용합니다.
         const idMatch = String((schedule && schedule.id) || '').match(/(\d{10,})$/);
         return idMatch ? Number(idMatch[1]) : 0;
@@ -1369,26 +1394,21 @@
       render() {
         const container = document.getElementById('scheduleListContainer');
         if (!container) return;
-
         this.updateSortButtons();
-
         const members = Array.isArray(appState.members) ? appState.members : [];
         const schedules = Array.isArray(appState.schedules)
           ? [...appState.schedules]
           : [];
-
         if (schedules.length === 0) {
           container.innerHTML = '<p class="text-xs text-slate-500 py-3 text-center">등록된 일정이 없습니다.</p>';
           return;
         }
-
         schedules.sort((a, b) => {
           if (this.sortMode === 'recent') {
             return this.getScheduleCreatedAt(b) - this.getScheduleCreatedAt(a);
           }
           return this.getScheduleDateTime(a.date) - this.getScheduleDateTime(b.date);
         });
-
         container.innerHTML = schedules.map(sch => {
           const attendees = sch.attendees || {};
           const attendList = [];
@@ -1522,7 +1542,6 @@
         const sch = appState.schedules.find(s => s.id === scheduleId);
         if (!sch) return;
         if (!sch.attendees) sch.attendees = {};
-
         const existingAttendance = sch.attendees[currentUser.id];
         const existingType = existingAttendance && typeof existingAttendance === 'object'
           ? existingAttendance.type
@@ -1530,14 +1549,12 @@
         const sameTypeAlreadySelected =
           existingType === type ||
           (type === 'join' && existingType === 'attend');
-
         // 이미 선택한 버튼을 다시 누르면 해당 출결을 해제합니다.
         if (sameTypeAlreadySelected) {
           delete sch.attendees[currentUser.id];
           syncState();
           return;
         }
-
         let subFor = '';
         if (type === 'sub') {
           subFor = prompt("어느 대원 대신 참석하시나요? (불참 대원 성명 입력)") || '';
