@@ -634,13 +634,18 @@
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="font-extrabold text-white text-base flex items-center">
-          <i class="fa-solid fa-calendar-plus text-blue-400 mr-2"></i>훈련 및 활동 일정 등록
-        </h3>
+  <i class="fa-solid fa-calendar-plus text-blue-400 mr-2"></i>
+  <span id="scheduleEditModalTitleText">훈련 및 활동 일정 등록</span>
+</h3>
         <button type="button" onclick="Admin.closeScheduleModal()" class="text-slate-400 hover:text-white transition">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
+        <button id="scheduleSubmitBtn" type="submit" class="w-2/3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs shadow-lg shadow-blue-900/40 transition">
+  등록하기
+</button>
       </div>
       <form onsubmit="Admin.saveSchedule(event)" class="space-y-3.5 text-xs">
+         <input type="hidden" id="schInputId">
         <div>
           <label class="block text-slate-300 font-bold mb-1.5">빠른 활동 선택 (일정명만 입력)</label>
           <div class="flex flex-wrap gap-1.5">
@@ -1056,7 +1061,7 @@
       },
       renderAll() {
         EmergencyApp.render();
-        ScheduleApp.render();
+        ();
         Dues.render();
         MembersApp.render();
       }
@@ -1450,6 +1455,13 @@
                     <button type="button" onclick="ScheduleApp.deleteSchedule('${sch.id}')" title="일정 삭제" class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800 text-red-400 flex items-center justify-center transition active:scale-95 shadow">
                       <i class="fa-solid fa-trash-can text-[10px]"></i>
                     </button>
+                    <button type="button"
+        onclick="Admin.openEditScheduleModal('${sch.id}')"
+        title="일정 수정"
+        aria-label="일정 수정"
+        class="w-6 h-6 rounded-lg bg-blue-950/80 hover:bg-blue-900 border border-blue-800 text-blue-400 flex items-center justify-center transition active:scale-95 shadow">
+  <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+</button>
                   ` : ''}
                 </div>
               </div>
@@ -2044,16 +2056,60 @@
         syncState();
       },
       openScheduleModal() {
-        const todayStr = new Date().toISOString().slice(0, 10);
-        document.getElementById('schInputTitle').value = '';
-        document.getElementById('schInputDate').value = todayStr;
-        document.getElementById('schInputTime').value = '19:00';
-        document.getElementById('schInputLocation').value = '서귀포소방서 직할대 청사';
-        document.getElementById('schInputDesc').value = '';
-        
-        document.getElementById('modalScheduleEdit').classList.remove('hidden');
-        document.getElementById('modalScheduleEdit').classList.add('flex');
-      },
+  const todayStr = new Date().toISOString().slice(0, 10);
+  document.getElementById('schInputId').value = '';
+  document.getElementById('scheduleEditModalTitleText').textContent = '훈련 및 활동 일정 등록';
+  document.getElementById('scheduleSubmitBtn').textContent = '등록하기';
+  document.getElementById('schInputTitle').value = '';
+  document.getElementById('schInputDate').value = todayStr;
+  document.getElementById('schInputTime').value = '19:00';
+  document.getElementById('schInputLocation').value = '서귀포소방서 직할대 청사';
+  document.getElementById('schInputDesc').value = '';
+
+  document.getElementById('modalScheduleEdit').classList.remove('hidden');
+  document.getElementById('modalScheduleEdit').classList.add('flex');
+},
+
+openEditScheduleModal(scheduleId) {
+  if (!isAdminMode) return;
+
+  const schedule = (appState.schedules || []).find(
+    item => String(item.id) === String(scheduleId)
+  );
+
+  if (!schedule) {
+    alert('수정할 일정을 찾을 수 없습니다.');
+    return;
+  }
+
+  const dateMatch = String(schedule.date || '').match(
+    /(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/
+  );
+  const timeMatch = String(schedule.date || '').match(/(\d{1,2}):(\d{2})/);
+
+  if (!dateMatch) {
+    alert('일정의 날짜 형식을 확인할 수 없습니다.');
+    return;
+  }
+
+  const dateValue =
+    `${dateMatch[1]}-${String(dateMatch[2]).padStart(2, '0')}-${String(dateMatch[3]).padStart(2, '0')}`;
+  const timeValue = timeMatch
+    ? `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2]}`
+    : '19:00';
+
+  document.getElementById('schInputId').value = schedule.id;
+  document.getElementById('scheduleEditModalTitleText').textContent = '훈련 및 활동 일정 수정';
+  document.getElementById('scheduleSubmitBtn').textContent = '수정 저장';
+  document.getElementById('schInputTitle').value = schedule.title || '';
+  document.getElementById('schInputDate').value = dateValue;
+  document.getElementById('schInputTime').value = timeValue;
+  document.getElementById('schInputLocation').value = schedule.location || '';
+  document.getElementById('schInputDesc').value = schedule.desc || '';
+
+  document.getElementById('modalScheduleEdit').classList.remove('hidden');
+  document.getElementById('modalScheduleEdit').classList.add('flex');
+},
       selectSchedulePreset(title) {
         const titleInput = document.getElementById('schInputTitle');
         if (!titleInput) return;
@@ -2064,37 +2120,60 @@
         document.getElementById('modalScheduleEdit').classList.add('hidden');
         document.getElementById('modalScheduleEdit').classList.remove('flex');
       },
-      saveSchedule(e) {
-        e.preventDefault();
-        const title = document.getElementById('schInputTitle').value.trim();
-        const dateVal = document.getElementById('schInputDate').value;
-        const timeVal = document.getElementById('schInputTime').value;
-        const location = document.getElementById('schInputLocation').value.trim();
-        const desc = document.getElementById('schInputDesc').value.trim();
-        
-        if (!title || !dateVal || !timeVal || !location) {
-          alert("필수 항목을 모두 입력해주세요.");
-          return;
-        }
-        const days = ['일', '월', '화', '수', '목', '금', '토'];
-        const dObj = new Date(dateVal);
-        const dayOfWeek = days[dObj.getDay()];
-        const formattedDate = `${dateVal} (${dayOfWeek}) ${timeVal}`;
-        appState.schedules = Array.isArray(appState.schedules) ? appState.schedules : [];
-        const createdAt = Date.now();
-        appState.schedules.unshift({
-          id: 's_' + createdAt,
-          title,
-          date: formattedDate,
-          location,
-          desc: desc || "의용소방대 정기 훈련 및 활동",
-          attendees: {},
-          createdAt
-        });
-        this.closeScheduleModal();
-        syncState();
-        alert("✅ 새로운 일정이 등록되었습니다.");
-      }
+     saveSchedule(e) {
+  e.preventDefault();
+
+  const editId = document.getElementById('schInputId').value;
+  const title = document.getElementById('schInputTitle').value.trim();
+  const dateVal = document.getElementById('schInputDate').value;
+  const timeVal = document.getElementById('schInputTime').value;
+  const location = document.getElementById('schInputLocation').value.trim();
+  const desc = document.getElementById('schInputDesc').value.trim();
+
+  if (!title || !dateVal || !timeVal || !location) {
+    alert('필수 항목을 모두 입력해주세요.');
+    return;
+  }
+
+  appState.schedules = Array.isArray(appState.schedules) ? appState.schedules : [];
+
+  const scheduleToEdit = editId
+    ? appState.schedules.find(item => String(item.id) === String(editId))
+    : null;
+
+  if (editId && !scheduleToEdit) {
+    alert('수정할 일정을 찾을 수 없습니다.');
+    return;
+  }
+
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  const dObj = new Date(dateVal);
+  const dayOfWeek = days[dObj.getDay()];
+  const formattedDate = `${dateVal} (${dayOfWeek}) ${timeVal}`;
+
+  if (scheduleToEdit) {
+    scheduleToEdit.title = title;
+    scheduleToEdit.date = formattedDate;
+    scheduleToEdit.location = location;
+    scheduleToEdit.desc = desc;
+  } else {
+    const createdAt = Date.now();
+    appState.schedules.unshift({
+      id: 's_' + createdAt,
+      title,
+      date: formattedDate,
+      location,
+      desc: desc || '의용소방대 정기 훈련 및 활동',
+      attendees: {},
+      createdAt
+    });
+  }
+
+  this.closeScheduleModal();
+  syncState();
+
+  alert(scheduleToEdit ? '✅ 일정이 수정되었습니다.' : '✅ 새로운 일정이 등록되었습니다.');
+},
     };
     document.addEventListener("DOMContentLoaded", () => {
       App.init();
