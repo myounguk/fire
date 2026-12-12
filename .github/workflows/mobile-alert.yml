@@ -1,0 +1,38 @@
+name: Mobile Alert on Code Update
+
+on:
+  push:
+    paths:
+      - 'index.html'     # 👈 index.html 파일이 수정되어 업로드될 때만 작동합니다.
+
+permissions:
+  issues: write
+
+jobs:
+  notify-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Push to GitHub Mobile App
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // 👇 여기에 원장님의 GitHub 아이디를 입력해주세요 (따옴표 안에)
+            const targetUser = "https://myounguk.github.io/fire/"; 
+            
+            const commitMsg = context.payload.head_commit ? context.payload.head_commit.message : '수정 완료';
+            
+            // 이슈를 등록하여 원장님 폰(GitHub 앱)으로 푸시 알림 전송
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🔔 [수중운동 사이트] 새 코드가 반영되었습니다!`,
+              body: `@${targetUser} 원장님!\n\n예약 시스템(index.html)이 수정되어 업데이트되었습니다.\n- 수정 내용: ${commitMsg}`
+            });
+            
+            // 알림 발송 즉시 깔끔하게 닫음 처리
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.data.number,
+              state: 'closed'
+            });
