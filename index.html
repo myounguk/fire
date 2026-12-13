@@ -43,6 +43,71 @@
         }
       }
     }
+    /* Firestore 서버 응답을 확인한 경우에만 초록색으로 표시 */
+#syncIndicator {
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+
+#syncIndicator[data-state="live"] {
+  background: #022c22;
+  color: #34d399;
+  border-color: #059669;
+}
+
+#syncIndicator[data-state="checking"] {
+  background: #451a03;
+  color: #fbbf24;
+  border-color: #b45309;
+}
+
+#syncIndicator[data-state="offline"] {
+  background: #3f1d1d;
+  color: #fca5a5;
+  border-color: #b91c1c;
+}
+
+#syncIndicator[data-state="blocked"] {
+  background: #450a0a;
+  color: #f87171;
+  border-color: #dc2626;
+}
+
+#syncIndicator[data-state="write-error"] {
+  background: #431407;
+  color: #fb923c;
+  border-color: #ea580c;
+}
+
+#syncIndicator[data-state="error"] {
+  background: #3f1d0d;
+  color: #fdba74;
+  border-color: #c2410c;
+}
+
+#syncIndicator[data-state="local"] {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: #475569;
+}
+
+.sync-indicator-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+#syncIndicator[data-state="live"] .sync-indicator-dot {
+  animation: syncDotPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes syncDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.8); }
+}
   </script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -895,6 +960,8 @@
     let db = null;
     let isFirebaseActive = false;
     let hasLoadedFirestoreSnapshot = false;
+    let firestoreReadBlocked = false;
+let firestoreWriteError = false;
 
     // 비상소집 중에는 배지 1을 표시하고, 상황 종료 시 배지를 지웁니다.
     let lastEmergencyBadgeActive = null;
@@ -923,54 +990,197 @@
     }
 
     function initFirebase() {
-      if (firebaseConfig.apiKey && firebaseConfig.projectId) {
-        try {
-          const app = initializeApp(firebaseConfig);
-          db = getFirestore(app);
-          isFirebaseActive = true;
-          document.getElementById('syncStatusText').textContent = "실시간";
-          const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
-          onSnapshot(stateDocRef, (snap) => {
-            hasLoadedFirestoreSnapshot = true;
-            if (snap.exists()) {
-              appState = normalizeState(snap.data());
-              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-              App.renderAll();
-            } else {
-              setDoc(stateDocRef, appState);
-            }
-          }, (err) => {
-            console.warn("Firestore 구독 실패:", err);
-            isFirebaseActive = false;
-            document.getElementById('syncStatusText').textContent = "오프라인";
-          });
-        } catch(err) {
-          console.warn("Firebase 초기화 에러:", err);
-          isFirebaseActive = false;
-          document.getElementById('syncStatusText').textContent = "로컬";
-        }
-      }
+      function setSyncStatus(state, label) {
+  const indicator = document.getElementById('syncIndicator');
+  const text = document.getElementById('syncStatusText');
+  if (!indicator || !text) return;
+
+  const labels = {
+    live: '실시간',
+    checking: '확인중',
+    offline: '오프라인',
+    blocked: '접근 거부',
+    'write-error': '저장 오류',
+    error: '연결 오류',
+    local: '로컬'
+  };
+
+  indicator.dataset.state = state;
+  text.textContent = label || labels[state] || '연결 오류';
+  indicator.title = text.textContent;
+  indicator.setAttribute('aria-label', text.textContent);
+}
+
+function reportFirestoreError(err, source = 'read') {
+  console.warn(
+    source === 'read' ? 'Firestore 구독 실패:' : 'Firestore 저장 실패:',
+    err
+  );
+
+  const code = String(err?.code || '').toLowerCase();
+
+  if (source === 'read') {
+    // Firestore 구독 오류가 발생하면 해당 구독은 종료됩니다.
+    isFirebaseActive = false;
+  }
+
+  const permissionDenied =
+    code.includes('permission-denied') ||
+    code.includes('unauthenticated');
+
+  if (permissionDenied) {
+    if (source === 'read') {
+      firestoreReadBlocked = true;
+      setSyncStatus('blocked', '접근 거부');
+    } else {
+      firestoreWriteError = true;
+      setSyncStatus('write-error', '쓰기 거부');
     }
+    return;
+  }
+
+  if (!navigator.onLine) {
+    setSyncStatus('offline', '오프라인');
+    return;
+  }
+
+  if (source === 'write') {
+    firestoreWriteError = true;
+    setSyncStatus('write-error', '저장 오류');
+  } else {
+    setSyncStatus('error', '연결 오류');
+  }
+}
+
+window.addEventListener('offline', () => {
+  setSyncStatus('offline', '오프라인');
+});
+
+window.addEventListener('online', () => {
+  if (firestoreReadBlocked) {
+    setSyncStatus('blocked', '접근 거부');
+  } else if (firestoreWriteError) {
+    setSyncStatus('write-error', '저장 오류');
+  } else if (db && isFirebaseActive) {
+    // 인터넷 연결만으로 초록색을 표시하지 않고 서버 응답을 기다립니다.
+    setSyncStatus('checking', '확인중');
+  } else if (db) {
+    setSyncStatus('error', '새로고침 필요');
+  } else {
+    setSyncStatus('local', '로컬');
+  }
+});
+
+function initFirebase() {
+  setSyncStatus(navigator.onLine ? 'checking' : 'offline');
+
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+    isFirebaseActive = false;
+    setSyncStatus('local', '로컬');
+    return;
+  }
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    isFirebaseActive = true;
+
+    const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
+
+    onSnapshot(
+      stateDocRef,
+      { includeMetadataChanges: true },
+      (snap) => {
+        const fromCache = snap.metadata.fromCache;
+
+        if (fromCache) {
+          // 캐시 데이터만 받은 상태는 실시간 연결로 표시하지 않습니다.
+          if (!navigator.onLine) {
+            setSyncStatus('offline', '오프라인');
+          } else if (firestoreReadBlocked) {
+            setSyncStatus('blocked', '접근 거부');
+          } else if (firestoreWriteError) {
+            setSyncStatus('write-error', '저장 오류');
+          } else {
+            setSyncStatus('checking', '확인중');
+          }
+        } else {
+          // 서버에서 확인된 스냅샷을 받은 경우에만 실시간으로 표시합니다.
+          hasLoadedFirestoreSnapshot = true;
+          firestoreReadBlocked = false;
+
+          if (!navigator.onLine) {
+            setSyncStatus('offline', '오프라인');
+          } else if (firestoreWriteError) {
+            setSyncStatus('write-error', '저장 오류');
+          } else {
+            setSyncStatus('live', '실시간');
+          }
+        }
+
+        if (snap.exists()) {
+          appState = normalizeState(snap.data());
+
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+          } catch (storageError) {
+            console.warn('로컬 상태 저장 실패:', storageError);
+          }
+
+          App.renderAll();
+        } else if (!fromCache) {
+          // 서버에서 문서가 없다고 확인된 경우에만 초기 문서를 만듭니다.
+          hasLoadedFirestoreSnapshot = true;
+
+          setDoc(stateDocRef, appState)
+            .then(() => {
+              firestoreWriteError = false;
+              if (navigator.onLine && !firestoreReadBlocked) {
+                setSyncStatus('live', '실시간');
+              }
+            })
+            .catch((err) => reportFirestoreError(err, 'write'));
+        }
+      },
+      (err) => reportFirestoreError(err, 'read')
+    );
+  } catch (err) {
+    console.warn('Firebase 초기화 에러:', err);
+    isFirebaseActive = false;
+    setSyncStatus('error', '연결 오류');
+  }
+}
     async function syncState() {
-      appState = normalizeState(appState);
-      const monthlyDues = Number(appState.duesSummary.monthlyDues) || 20000;
-      const baseBalance = Number(appState.duesSummary.baseBalance) || 0;
-      const paidMembers = appState.members.filter(m => Boolean(m.paid));
-      const calculatedDeposit = paidMembers.length * monthlyDues;
-      appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      updateEmergencyAppBadge();
-      
-      if (isFirebaseActive && db) {
-        try {
-          const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
-          await setDoc(stateDocRef, appState);
-        } catch(e) {
-          console.error("Firestore 동기화 실패:", e);
-        }
+      async function syncState() {
+  appState = normalizeState(appState);
+
+  const monthlyDues = Number(appState.duesSummary.monthlyDues) || 20000;
+  const baseBalance = Number(appState.duesSummary.baseBalance) || 0;
+  const paidMembers = appState.members.filter(m => Boolean(m.paid));
+  const calculatedDeposit = paidMembers.length * monthlyDues;
+
+  appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
+
+  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+  updateEmergencyAppBadge();
+
+  if (isFirebaseActive && db) {
+    try {
+      const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
+      await setDoc(stateDocRef, appState);
+
+      firestoreWriteError = false;
+
+      if (hasLoadedFirestoreSnapshot && navigator.onLine && !firestoreReadBlocked) {
+        setSyncStatus('live', '실시간');
       }
-      App.renderAll();
+    } catch (err) {
+      reportFirestoreError(err, 'write');
     }
+  }
+
+  App.renderAll();
+}
     window.App = {
       currentTab: 'situation',
       init() {
