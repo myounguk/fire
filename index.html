@@ -126,10 +126,14 @@
         <h1 class="text-sm font-extrabold text-white tracking-tight truncate whitespace-nowrap">
           서귀포 남성직할대
         </h1>
-        <span id="syncIndicator" class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-950/90 text-emerald-400 border border-emerald-500/60 shadow-sm shrink-0">
-          <span class="w-1.5 h-1.5 mr-1 bg-emerald-400 rounded-full animate-ping"></span>
-          <span id="syncStatusText">실시간</span>
-        </span>
+        <span id="syncIndicator"
+      class="sync-indicator inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0"
+      data-state="checking"
+      role="status"
+      aria-live="polite">
+  <span id="syncIndicatorDot" class="sync-indicator-dot mr-1"></span>
+  <span id="syncStatusText">확인중</span>
+</span>
       </div>
     </div>
     
