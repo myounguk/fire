@@ -1198,41 +1198,43 @@
     }
 
     async function syncState() {
-      appState = normalizeState(appState);
+  appState = normalizeState(appState);
 
-      const monthlyDues = Number(appState.duesSummary.monthlyDues) || 20000;
-      const baseBalance = Number(appState.duesSummary.baseBalance) || 0;
-      const paidMembers = appState.members.filter(m => Boolean(m.paid));
-      const calculatedDeposit = paidMembers.length * monthlyDues;
+  const monthlyDues = Number(appState.duesSummary.monthlyDues) || 20000;
+  const baseBalance = Number(appState.duesSummary.baseBalance) || 0;
+  const paidMembers = appState.members.filter(m => Boolean(m.paid));
+  const calculatedDeposit = paidMembers.length * monthlyDues;
 
-      appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
+  appState.duesSummary.totalBalance = baseBalance + calculatedDeposit;
 
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      } catch (storageError) {
-        console.warn('로컬 상태 저장 실패:', storageError);
+  // undefined 필드로 인한 Firestore 전송 오류 완벽 차단
+  const cleanState = JSON.parse(JSON.stringify(appState));
+
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cleanState));
+  } catch (storageError) {
+    console.warn('로컬 상태 저장 실패:', storageError);
+  }
+
+  updateEmergencyAppBadge();
+
+  if (isFirebaseActive && db) {
+    try {
+      const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
+      await setDoc(stateDocRef, cleanState);
+
+      firestoreWriteError = false;
+
+      if (hasLoadedFirestoreSnapshot && navigator.onLine && !firestoreReadBlocked) {
+        setSyncStatus('live', '실시간');
       }
-
-      updateEmergencyAppBadge();
-
-      if (isFirebaseActive && db) {
-        try {
-          const stateDocRef = doc(db, FIRESTORE_DOC_PATH);
-          await setDoc(stateDocRef, appState);
-
-          firestoreWriteError = false;
-
-          if (hasLoadedFirestoreSnapshot && navigator.onLine && !firestoreReadBlocked) {
-            setSyncStatus('live', '실시간');
-          }
-        } catch (err) {
-          reportFirestoreError(err, 'write');
-        }
-      }
-
-      App.renderAll();
+    } catch (err) {
+      reportFirestoreError(err, 'write');
     }
+  }
 
+  App.renderAll();
+}
     window.App = {
       currentTab: 'situation',
 
